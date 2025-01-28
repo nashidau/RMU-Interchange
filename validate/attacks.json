@@ -1,7 +1,7 @@
 {
   "be": { "table": "Beak", "size": 0, "type": "melee" },
   "bi": { "table": "Bite", "size": 0, "type": "melee" },
-  "bx": { "display": "Battle Axe", "size": 0, "type": ":melee", "table": "Battle Axe" },
+  "bx": { "display": "Battle Axe", "size": 0, "type": "melee", "table": "Battle Axe" },
   "cba": { "table": "Ball, Cold", "display": "Cold Ball", "size": 0, "type": "ranged" },
   "cl": { "table": "Claw", "size": 0, "type": "melee" },
   "cr": { "table": "Crush", "size": 0, "type": "melee" },
