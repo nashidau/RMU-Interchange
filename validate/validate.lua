@@ -5,7 +5,15 @@ local validate = {}
 local open = io.open
 local json = assert(require[[json]])
 
-local function readjsonfile(path)
+-- Get our path
+local path = "./"
+do
+  local info = debug.getinfo(1)
+  print("info.source", info.source)
+  path = info.source:match("@(.*)validate.lua")
+end
+
+function validate.readfile(path)
     local file = open(path, "rb") -- r read mode and b binary mode
     if not file then return nil end
     local content = file:read "*a" -- *a or *all reads the whole file
@@ -30,11 +38,37 @@ function validate.loadfile(path)
   if path:match".lua$" or path:match".ldata$" then
     return dofile(path)
   elseif path:match".json" then
-    local raw = readjsonfile(path)
+    local raw = validate.readfile(path)
     return json.decode(raw)
   end
   return nil, "Unable to load " .. path
 end
+
+local attacktables = {
+	["Arming Sword"] = true, ["Ball, Cold"] = true, ["Battle Axe"] = true, 
+	["Beak"] = true, ["Bite"] = true, ["Bola"] = true, ["Broadsword"] = true,
+	["Claw"] = true, ["Club"] = true, ["Crossbow"] = true,
+	["Crush"] = true, ["Dagger"] = true, ["Falchion"] = true, ["Fighting Stick"] = true,
+	["Ball, Fire"] = true, ["Bolt, Fire"] = true, ["Flail"] = true, ["Grapple"] = true,
+	["Horn"] = true, ["Bolt, Ice"] = true, ["Ball, Lightning"] = true,
+	["Bolt, Lightning"] = true, ["Bow, Long"] = true, ["Mace"] = true, ["Ram"] = true,
+	["Rapier"] = true, ["Rock"] = true, ["Scimitar"] = true, ["Shield"] = true,
+	["Bolt, Shock"] = true, ["Bow, Short"] = true, ["Sling"] = true, ["Spear"] = true,
+	["Stinger"] = true, ["Trample"] = true, ["Unarmed Strike"] = true,
+	["Unarmed Sweeps"] = true, ["War Hammer"] = true, ["Bolt, Water"] = true,
+	["Whip"] = true,
+};
+
+print("Loading attacks.json")
+validate._attacks = validate.loadfile(path .. "attacks.json")
+for code, attack in pairs(validate._attacks) do
+  if not attack.table or not attacktables[attack.table] then
+    warning("Invalide attack table", attack.table, code)
+  end
+  if not attack.size then warning("Missing size", code) end
+  if not attack.type then warning("Missing type of attack", code) end
+end
+print("Done")
 
 local function processdefault(title, file)
   print("## " .. title);
@@ -47,7 +81,6 @@ local function processdefault(title, file)
   end
   return j
 end
-
 
 function validate.trim(s)
    return s:match( "^%s*(.-)%s*$" )
@@ -98,6 +131,46 @@ function validate.validatecreature(cr)
 	  warning("BMR needs to be a positive number", move.bmr, name)
 	end
       end
+    end
+  end
+
+  local knowncrits = {
+    Cold = true, Impact = true, Electricity = true, Heat = true, Acid = true,
+    Slash = true, Krush = true, Grapple = true, Unbalance = true,
+    Puncture = true, Poison = true}
+
+  -- Validate attacks
+  if not cr['data-attack'] then
+    warning("Creature has no attacks", name);
+  else
+    for _, attack in ipairs(cr['data-attack']) do
+      local ob, size, sizen, code = attack.attack:match(
+	  "^(-?%d*)([A-Z]I?)%((%d*)%)([a-z]*)")
+      --print(attack.attack, ob, size, sizen, code)
+      if not ob then
+	warning("Unable to match string to get OB", attack.attack, name)
+      else
+	local obn = tonumber(ob)
+	if not obn then
+	  warning("Unable to cover to number", obn, attack.attack, name)
+	elseif obn < 0 then
+	  warning("OB is too low", obn, attack.attack, name)
+	end
+      end
+      -- FIXME: Validate size
+      if not code then
+	warning("Uanble to match to get code", attack.attack, name)
+      elseif not validate._attacks[code] then
+	warning("Don't know about code", code, attack.attack, name)
+      end
+      -- Now check for Crits and the follow ons
+      local crit = attack.attack:match("%[(.*)%]")
+      if crit then
+	if not knowncrits[crit] then
+	  warning("Unknown crit", crit, attack.attack, name)
+	end
+      end
+      local mod = attack.attack:match("≫")
     end
   end
 

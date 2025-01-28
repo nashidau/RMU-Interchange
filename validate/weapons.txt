@@ -1,0 +1,41 @@
+Arming Sword
+Ball, Cold
+Battle Axe
+Beak
+Bite
+Bola
+Broadsword
+Claw
+Club
+Ball, Cold
+Crossbow
+Crush
+Dagger
+Falchion
+Fighting Stick
+Ball, Fire
+Bolt, Fire
+Flail
+Grapple
+Horn
+Bolt, Ice
+Ball, Lightning
+Bolt, Lightning
+Bow, Long
+Mace
+Ram
+Rapier
+Rock
+Scimitar
+Shield
+Bolt, Shock
+Bow, Short
+Sling
+Spear
+Stinger
+Trample
+Unarmed Strike
+Unarmed Sweeps
+War Hammer
+Bolt, Water
+Whip
