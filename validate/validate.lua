@@ -191,6 +191,24 @@ function validate.validatecreature(cr)
       warning("Critresist should only be @#!", cr.critresist, name);
     end
   end
+
+  if cr['data-Spelllists'] then
+    for _, list in ipairs(cr['data-Spelllists']) do
+      if not list.list then
+	warning("No list name for spells", name)
+      end
+      if not list.ranks then
+	warning("No ranks for spells", list.list, name)
+      elseif list.ranks == 'Own lvl' then
+	-- good
+      elseif not tonumber(list.ranks) then
+	warning("Could not convert to number", list.ranks, name, cr.Book)
+      end
+      if not list.scr then
+	warning("No SCR for spells", list.list, name)
+      end
+    end
+  end
 end
 
 function validateculture(name, culture)
