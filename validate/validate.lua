@@ -222,12 +222,17 @@ function validateculture(name, culture)
 	influence = 2, socialawareness = 2, trading = 2, concealment = 2, stalking = 2,
 	languages = 20,
       };
-  for skill, ranks in pairs(culture) do
+  for _, skillpair in ipairs(culture['data-skills']) do
+    local skill = skillpair.skill
+    local ranks = skillpair.ranks
     if not knowncultureskills[skill] then
       warning("Unknown culture skill", skill, name)
     elseif ranks > knowncultureskills[skill] then
       warning("Too many ranks", ranks, skill, "Limit", knowncultureskills[skill])
     end
+  end
+  if not culture.content then
+    warning("Culture does not have content", name)
   end
 
 end
