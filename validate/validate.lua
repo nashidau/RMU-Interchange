@@ -87,6 +87,45 @@ function validate.trim(s)
 end
 
 function validate.split(inputstr, sep)
+  local t = {}
+
+  local start =  1
+  local mend = 1
+  while mend do
+    local mstart = 0
+    mstart, mend = string.find(inputstr, sep, start, true)
+    if mstart == 1 then
+      -- Empty pattern at the front
+      start = mend + 1
+    elseif mstart then
+      local found = inputstr:sub(start, mstart - 1)
+      table.insert(t, validate.trim(found))
+      start = mend + 1
+    else
+      -- Didn't match; end of string
+      local found = inputstr:sub(start, -1)
+      local trimed = validate.trim(found)
+      if #trimed > 0 then
+	table.insert(t, trimed);
+      end
+      break
+    end
+  end
+  return t
+end
+
+local function validatesplittest()
+  local t
+  t = validate.split("AxB", 'x')
+  assert(t[1] == 'A')
+  assert(t[2] == 'B')
+  t = validate.split("xxAxxBxx", "xx")
+  assert(t[1] == 'A')
+  assert(t[2] == 'B')
+end
+
+
+function validate.splitold(inputstr, sep)
   if sep == nil then
     sep = "%s"
   end
@@ -237,6 +276,8 @@ function validate.validateculture(name, culture)
   end
 
 end
+
+validatesplittest()
 
 return validate
 
