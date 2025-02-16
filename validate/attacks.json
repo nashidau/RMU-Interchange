@@ -30,6 +30,7 @@
   "un": { "table": "Unarmed Strike", "size": 0, "type": "melee" },
   "wbo": { "table": "Bolt, Water", "size": 0, "type": "ranged", "display": "Water Bolt" },
   "tw": { "table": "War Hammer", "size": 0, "type": "melee", "display": "War Hammer" },
+  "sh": { "table": "Shield", "size": 0, "type": "melee", "display": "Shield Bash" },
 
   "si": { "table": "Stinger", "size": 0, "type": "melee" },
   "tr": { "table": "Trample", "size": 0, "type": "melee" },
