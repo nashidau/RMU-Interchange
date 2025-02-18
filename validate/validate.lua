@@ -277,6 +277,31 @@ function validate.validateculture(name, culture)
 
 end
 
+function validate.validatespelllist(name, list)
+  if not list.ListType then warning("List missing ListType", name) end
+  if not list.Realm then warning("List missing Name", name) end
+  if not list.Name then warning("List missing Realm", name) end
+  if not list.Subtype then warning("List missing Subtype", name) end
+  if not list['data-spell'] then
+    warning("Missing actual spells on the spelllist", name)
+  else
+    for _, spell in ipairs(list['data-spell']) do
+      if not spell.name then warning("Spell list has spell with no name", list) end
+      if not spell.level then
+	warning("Spell missing level", spell.name, name)
+      elseif type(spell.level) ~= "number" then
+	warning("Spell level not number", type(spell), spell.name, name)
+      end
+      if not spell.aoe then warning("Spell missing aoe", spell.name, name) end
+      if not spell.duration then warning("Spell missing duration", spell.name, name) end
+      if not spell.range then warning("Spell missing range", spell.name, name) end
+      -- FIXME: Validate type
+      if not spell.type then warning("Spell missing type", spell.name, name) end
+      if not spell.description  then warning("Spell missing description", spell.name, name) end
+    end
+  end
+end
+
 validatesplittest()
 
 return validate
