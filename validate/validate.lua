@@ -192,13 +192,13 @@ function validate.validatecreature(cr)
 	local obn = tonumber(ob)
 	if not obn then
 	  warning("Unable to cover to number", obn, attack.attack, name)
-	elseif obn < 0 then
+	elseif obn < -15 then
 	  warning("OB is too low", obn, attack.attack, name)
 	end
       end
       -- FIXME: Validate size
       if not code then
-	warning("Uanble to match to get code", attack.attack, name)
+	warning("Unable to match to get code", attack.attack, name)
       elseif not validate._attacks[code] then
 	warning("Don't know about code", code, attack.attack, name)
       end
