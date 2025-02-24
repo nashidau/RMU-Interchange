@@ -5,7 +5,7 @@
   "cba": { "table": "Ball, Cold", "display": "Cold Ball", "size": 0, "type": "ranged" },
   "cl": { "table": "Claw", "size": 0, "type": "melee" },
   "cr": { "table": "Crush", "size": 0, "type": "melee" },
-  "ebo": { "table": "Bolt, Earth", "size": 0, "type": "directed", "display" : "Earth Ball" },
+  "ebo": { "table": "Bolt, Ice", "size": 2, "crit": "I", "type": "directed", "display" : "Earth Ball" },
   "fba": { "table": "Ball, Fire", "size": 0, "type": "ball", "display": "Fire ball" },
   "fbo": { "table": "Bolt, Fire", "size": 0, "type": "directed", "display": "Fire Bolt" },
   "gr": { "table": "Grapple", "size": 0, "type": "melee" },
