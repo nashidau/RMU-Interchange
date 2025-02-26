@@ -136,6 +136,51 @@ function validate.splitold(inputstr, sep)
   return t
 end
 
+-- Validate the [] bit of an attack.
+--  Can be:
+--    [Crit Name]
+--    [Poison]
+--    [Poison, Muscle]
+function validate.validateattackspecial(str, name, attack)
+  local knowncrits = {
+    Cold = true, Impact = true, Electricity = true, Heat = true, Acid = true,
+    Slash = true, Krush = true, Grapple = true, Unbalance = true,
+    Puncture = true,
+    Poison = true } -- Hack; just allow poison through as a critical
+
+  -- Easy; a critical from the table
+  if knowncrits[str] then
+    return str
+  end
+
+  -- Poisons
+  if str:match("Poi") then
+    print("Poison", str)
+    -- Scorpion hackery
+    if name == "Scorpion" and str == 'poison -25' then
+      str = "Poison,Paralytic,-25"
+    end
+    str = str:gsub("Pois%.", "Poison")
+    str = str:gsub("Musc%.", "Muscle")
+    str = str:gsub("Conv%.", "Conversion")
+    str = str:gsub("Para%.", "Paralytic")
+    str = str:gsub(" ", "")
+    print(str)
+    if str:match("Poison,Muscle$") then return str end
+    if str:match("Poison,Muscle,-%d*") then return str end
+    if str:match("Poison,%s*Conversion$") then return str end
+    if str:match("Poison,%s*Conversion,-%d*") then return str end
+    if str:match("Poison,%s*Nerve$") then return str end
+    if str:match("Poison,Nerve,-%d*") then return str end
+    if str:match("Poison,Paralytic,-%d*") then return str end
+
+    warning("Unknown Poison", name, attack, '>' .. str .. '<');
+    return str
+  end
+
+  warning("Attack Special Unknown", str, name, attack)
+  return str
+end
 
 function validate.validatecreature(cr)
   local name = cr.Name;
@@ -173,11 +218,7 @@ function validate.validatecreature(cr)
     end
   end
 
-  local knowncrits = {
-    Cold = true, Impact = true, Electricity = true, Heat = true, Acid = true,
-    Slash = true, Krush = true, Grapple = true, Unbalance = true,
-    Puncture = true, Poison = true}
-
+ 
   -- Validate attacks
   if not cr['data-attack'] then
     warning("Creature has no attacks", name);
@@ -203,11 +244,12 @@ function validate.validatecreature(cr)
 	warning("Don't know about code", code, attack.attack, name)
       end
       -- Now check for Crits and the follow ons
-      local crit = attack.attack:match("%[(.*)%]")
+      if attack.attack:match("%]%[") then
+	warning("Don't handle multiple specials", attack.attack, name)
+      end
+      local crit = attack.attack:match("%[([^]]*)%]")
       if crit then
-	if not knowncrits[crit] then
-	  warning("Unknown crit", crit, attack.attack, name)
-	end
+	validate.validateattackspecial(crit, name, attack.attack)
       end
       local mod = attack.attack:match("≫")
     end
