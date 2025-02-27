@@ -141,6 +141,10 @@ end
 --    [Crit Name]
 --    [Poison]
 --    [Poison, Muscle]
+--    [Poison, Muscle, -23]
+--    --    [Poison, Muscle]
+
+--    [Poison, Muscle]
 function validate.validateattackspecial(str, name, attack)
   local knowncrits = {
     Cold = true, Impact = true, Electricity = true, Heat = true, Acid = true,
@@ -153,19 +157,20 @@ function validate.validateattackspecial(str, name, attack)
     return str
   end
 
+
+  -- Scorpion hackery
+  if name == "Scorpion" and str == 'poison -25' then
+    str = "Poison,Paralytic,-25"
+  end
+
   -- Poisons
   if str:match("Poi") then
-    print("Poison", str)
-    -- Scorpion hackery
-    if name == "Scorpion" and str == 'poison -25' then
-      str = "Poison,Paralytic,-25"
-    end
     str = str:gsub("Pois%.", "Poison")
     str = str:gsub("Musc%.", "Muscle")
     str = str:gsub("Conv%.", "Conversion")
+    str = str:gsub("Circul%.", "Circulation")
     str = str:gsub("Para%.", "Paralytic")
     str = str:gsub(" ", "")
-    print(str)
     if str:match("Poison,Muscle$") then return str end
     if str:match("Poison,Muscle,-%d*") then return str end
     if str:match("Poison,%s*Conversion$") then return str end
@@ -173,9 +178,23 @@ function validate.validateattackspecial(str, name, attack)
     if str:match("Poison,%s*Nerve$") then return str end
     if str:match("Poison,Nerve,-%d*") then return str end
     if str:match("Poison,Paralytic,-%d*") then return str end
+    if str:match("Poison,Circulation$") then return str end
+
 
     warning("Unknown Poison", name, attack, '>' .. str .. '<');
     return str
+  end
+
+  if str:match("Dis") then
+    -- Disease
+    str = str:gsub("Dis%.", "Disease")
+    str = str:gsub("Boubon%.", "Bubonic")
+    str = str:gsub(" ", "")
+
+    if str:match("Disease,Septic") then return str end
+    if str:match("Disease,Bubonic") then return str end
+
+    warning("Unknown Diease", name, attack, str);
   end
 
   warning("Attack Special Unknown", str, name, attack)
@@ -218,13 +237,12 @@ function validate.validatecreature(cr)
     end
   end
 
- 
   -- Validate attacks
   if not cr['data-attack'] then
     warning("Creature has no attacks", name);
   else
     for _, attack in ipairs(cr['data-attack']) do
-      local ob, size, sizen, code = attack.attack:match(
+      local ob, _, _, code = attack.attack:match(
 	  "^(-?%d*)([A-Z]I?)%((%d*)%)([a-z]*)")
       --print(attack.attack, ob, size, sizen, code)
       if not ob then
@@ -243,12 +261,7 @@ function validate.validatecreature(cr)
       elseif not validate._attacks[code] then
 	warning("Don't know about code", code, attack.attack, name)
       end
-      -- Now check for Crits and the follow ons
-      if attack.attack:match("%]%[") then
-	warning("Don't handle multiple specials", attack.attack, name)
-      end
-      local crit = attack.attack:match("%[([^]]*)%]")
-      if crit then
+      for crit in attack.attack:gmatch("%[([^]]*)%]") do
 	validate.validateattackspecial(crit, name, attack.attack)
       end
       local mod = attack.attack:match("≫")
