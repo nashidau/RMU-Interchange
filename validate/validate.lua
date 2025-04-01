@@ -13,8 +13,8 @@ do
   path = info.source:match("@(.*)validate.lua")
 end
 
-function validate.readfile(path)
-    local file = open(path, "rb") -- r read mode and b binary mode
+function validate.readfile(readpath)
+    local file = open(readpath, "rb") -- r read mode and b binary mode
     if not file then return nil end
     local content = file:read "*a" -- *a or *all reads the whole file
     file:close()
@@ -34,18 +34,18 @@ end
 -- Attempts to open and parse a file.
 -- If the file ends in .json assume json.
 -- If lua or ldata parse as a lua program
-function validate.loadfile(path)
-  if path:match".lua$" or path:match".ldata$" then
+function validate.loadfile(readpath)
+  if readpath:match".lua$" or readpath:match".ldata$" then
     return dofile(path)
-  elseif path:match".json" then
-    local raw = validate.readfile(path)
+  elseif readpath:match".json" then
+    local raw = validate.readfile(readpath)
     return json.decode(raw)
   end
-  return nil, "Unable to load " .. path
+  return nil, "Unable to load " .. readpath
 end
 
 local attacktables = {
-	["Arming Sword"] = true, ["Ball, Cold"] = true, ["Battle Axe"] = true, 
+	["Arming Sword"] = true, ["Ball, Cold"] = true, ["Battle Axe"] = true,
 	["Beak"] = true, ["Bite"] = true, ["Bola"] = true, ["Broadsword"] = true,
 	["Claw"] = true, ["Club"] = true, ["Crossbow"] = true,
 	["Crush"] = true, ["Dagger"] = true, ["Falchion"] = true, ["Fighting Stick"] = true,
@@ -355,6 +355,25 @@ function validate.validatespelllist(name, list)
       if not spell.description  then warning("Spell missing description", spell.name, name) end
     end
   end
+end
+
+function validate.sanitisename(name)
+  -- Remove '/'
+  name = name:gsub("/", "")
+
+  -- Remove any type field
+  name = name:gsub("%(.*%)", "")
+
+  -- Make all lower
+  name = name:lower();
+
+  -- by by spaces
+  name = name:gsub(" ", "")
+
+  -- comma
+  name = name:gsub(",", "")
+
+  return name
 end
 
 validatesplittest()
