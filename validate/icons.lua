@@ -41,6 +41,7 @@ function icons.makeTextIcon(name, out)
     table.insert(cmdlist, string.format([[\( -font PragRoman -gravity Center -stroke black -strokewidth %d -fill black -background none  -size %s caption:'%s' \) -gravity Center -composite]], icons.textborder, icons.textarea, name))
     table.insert(cmdlist, string.format([[\( -font PragRoman -gravity Center -fill white -strokewidth 0  -stroke white -background none  -size %s caption:'%s' \) -gravity Center -composite]], icons.textarea, name))
     table.insert(cmdlist, icons.cmdFrame);
+    table.insert(cmdlist, "-depth 8")
     table.insert(cmdlist, out);
 
     print(table.concat(cmdlist, " "));
