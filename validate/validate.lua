@@ -281,7 +281,7 @@ function validate.validatecreature(cr)
   if cr.critresist then
     if type(cr.critresist) ~= 'string' then
       warning("Critresist should be a string", cr.critresist, name);
-    elseif not cr.critresist:match("^[@#!]*$") then
+    elseif not cr.critresist:match("^[@#!*]*$") then
       warning("Critresist should only be @#!", cr.critresist, name);
     end
   end
