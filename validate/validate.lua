@@ -357,6 +357,15 @@ function validate.validatespelllist(name, list)
   end
 end
 
+function validate.validateprofession(name, prof)
+  if not prof.content then warning("Profession missing content", name) end
+  if not prof['data-SkillCost'] then warning("Profession missing skill costs", name) end
+  if not prof['data-knacks'] then warning("Profession missing knacks", name) end
+  if not prof['data-CombatTraining'] then warning("Profession missing Combat Traiing costs", name) end
+  if not prof['data-spellCasting'] then warning("Profession missing spell costs", name) end
+  return
+end
+
 function validate.sanitisename(name)
   -- Remove '/'
   name = name:gsub("/", "")
