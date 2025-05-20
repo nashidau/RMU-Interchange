@@ -334,8 +334,8 @@ end
 
 function validate.validatespelllist(name, list)
   if not list.ListType then warning("List missing ListType", name) end
-  if not list.Realm then warning("List missing Name", name) end
-  if not list.Name then warning("List missing Realm", name) end
+  if not list.Realm then warning("List missing Realm", name) end
+  if not list.Name then warning("List missing Name", name) end
   if not list.Subtype then warning("List missing Subtype", name) end
   if not list['data-spell'] then
     warning("Missing actual spells on the spelllist", name)
