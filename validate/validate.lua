@@ -24,7 +24,7 @@ end
 local warningcount = 0
 local function warning(...)
   warningcount = warningcount + 1
-  print(...)
+  print("", ...)
 end
 validate.warning = warning
 validate.printwarnings = function ()
@@ -36,7 +36,7 @@ end
 -- If lua or ldata parse as a lua program
 function validate.loadfile(readpath)
   if readpath:match".lua$" or readpath:match".ldata$" then
-    return dofile(path)
+    return dofile(readpath)
   elseif readpath:match".json" then
     local raw = validate.readfile(readpath)
     return json.decode(raw)
@@ -333,6 +333,9 @@ function validate.validateculture(name, culture)
 end
 
 function validate.validatespelllist(name, list)
+  local foundlevels = {}
+  local spellnames = {}
+
   if not list.ListType then warning("List missing ListType", name) end
   if not list.Realm then warning("List missing Realm", name) end
   if not list.Name then warning("List missing Name", name) end
@@ -341,29 +344,100 @@ function validate.validatespelllist(name, list)
     warning("Missing actual spells on the spelllist", name)
   else
     for _, spell in ipairs(list['data-spell']) do
-      if not spell.name then warning("Spell list has spell with no name", list) end
+      if not spell.name then
+	warning("Spell list has spell with no name", name)
+      elseif spellnames[spell.name] then
+	warning("Duplicate spell name", spell.name, name)
+      else
+	spellnames[spell.name] = true
+      end
       if not spell.level then
 	warning("Spell missing level", spell.name, name)
       elseif type(spell.level) ~= "number" then
 	warning("Spell level not number", type(spell), spell.name, name)
+      elseif foundlevels[spell.level] then
+	warning("Duplicate spell level", spell.level, name)
+      else
+	foundlevels[spell.level] = true
       end
       if not spell.aoe then warning("Spell missing aoe", spell.name, name) end
       if not spell.duration then warning("Spell missing duration", spell.name, name) end
       if not spell.range then warning("Spell missing range", spell.name, name) end
       -- FIXME: Validate type
       if not spell.type then warning("Spell missing type", spell.name, name) end
-      if not spell.description  then warning("Spell missing description", spell.name, name) end
-    end
+      if not spell.description  then warning("Spell missing description", spell.name, name) end end end for i = 1,20 do
+    if not foundlevels[i] then warning("Spell missing at level", i, name) end
   end
+  if not foundlevels[25] then warning("Spell missing at level", 25, name) end
+  if not foundlevels[30] then warning("Spell missing at level", 30, name) end
+  if not foundlevels[35] then warning("Spell missing at level", 35, name) end
+  if not foundlevels[40] then warning("Spell missing at level", 40, name) end
+  if not foundlevels[50] then warning("Spell missing at level", 50, name) end
 end
+
+local costs = {
+  ["1/2"] = 12, ["1/3"] = 11, ["2/3"] = 10, ["2/4"] = 9,
+  ["3/4"] = 8, ["3/5"] = 7, ["4/6"] = 6, ["5/7"] = 5,
+  ["6/8"] = 4, ["7/10"] = 3, ["9/12"] = 2, ["12/15"] = 1,
+  ["15/20"] = 0,
+}
+
+local function getAptitudeCost(cost)
+  if not costs[cost] then
+    print("Unknown cost ", cost)
+    assert("Bad cost")
+  end
+  return costs[cost]
+end
+
+local function validateprofession(prof)
+  end
+
+
 
 function validate.validateprofession(name, prof)
   if not prof.content then warning("Profession missing content", name) end
   if not prof['data-SkillCost'] then warning("Profession missing skill costs", name) end
   if not prof['data-knacks'] then warning("Profession missing knacks", name) end
-  if not prof['data-CombatTraining'] then warning("Profession missing Combat Traiing costs", name) end
+  if not prof['data-CombatTraining'] then warning("Profession missing Combat Training costs", name) end
   if not prof['data-spellCasting'] then warning("Profession missing spell costs", name) end
-  return
+  do
+    local spent = 0;
+    for _, cost in pairs(prof['data-SkillCost']) do
+      spent = spent + getAptitudeCost(cost)
+    end
+
+    spent = spent + (getAptitudeCost(prof["data-spellCasting"].Open) * 3)
+    -- Use 2 to capture the Fighters over purchase
+    spent = spent + (getAptitudeCost(prof["data-CombatTraining"]["Combat Training 2"]) * 3)
+    if prof.Realm:find('/') then
+      -- Hybrid
+      spent = spent + 5
+    end
+    if prof.Realm ~= "None" then
+      -- Caster in general (6 base lists)
+      spent = spent + 4
+    end
+
+    if spent ~= 219 then
+      warning("Profession costs should be 219", spent, prof.Name)
+    end
+  end
+  -- Also check the other Combat Training skills are valid values
+  assert(getAptitudeCost(prof["data-CombatTraining"]["Combat Training 1"]))
+  assert(getAptitudeCost(prof["data-CombatTraining"]["Combat Training 2"]))
+  assert(getAptitudeCost(prof["data-CombatTraining"]["Combat Training 3"]))
+  assert(getAptitudeCost(prof["data-CombatTraining"]["Combat Training 4"]))
+
+  assert(getAptitudeCost(prof["data-spellCasting"].Base))
+  assert(getAptitudeCost(prof["data-spellCasting"].Open))
+  assert(getAptitudeCost(prof["data-spellCasting"].Closed))
+  assert(getAptitudeCost(prof["data-spellCasting"].Arcane))
+  assert(getAptitudeCost(prof["data-spellCasting"].Restricted))
+  assert(getAptitudeCost(prof["data-spellCasting"]['Magic Ritual']))
+
+
+
 end
 
 function validate.sanitisename(name)
