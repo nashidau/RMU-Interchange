@@ -390,11 +390,6 @@ local function getAptitudeCost(cost)
   return costs[cost]
 end
 
-local function validateprofession(prof)
-  end
-
-
-
 function validate.validateprofession(name, prof)
   if not prof.content then warning("Profession missing content", name) end
   if not prof['data-SkillCost'] then warning("Profession missing skill costs", name) end
