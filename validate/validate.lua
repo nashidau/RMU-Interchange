@@ -25,11 +25,33 @@ local warningcount = 0
 local function warning(...)
   warningcount = warningcount + 1
   print("", ...)
+  return false
 end
 validate.warning = warning
 validate.printwarnings = function ()
   print(warningcount, "Warnings")
 end
+
+local function valid(test, ...)
+  if not test then
+    return warning(...)
+  end
+  return true
+end
+
+local function validnumber(test, ...)
+  if not test or type(test) ~= "number" then
+    return warning(...)
+  end
+  return true
+end
+
+-- Field can be NULL or number
+local function validmaybenumber(test, ...)
+  if not test then return true end
+  return validnumber(test, ...)
+end
+
 
 -- Attempts to open and parse a file.
 -- If the file ends in .json assume json.
@@ -430,10 +452,17 @@ function validate.validateprofession(name, prof)
   assert(getAptitudeCost(prof["data-spellCasting"].Arcane))
   assert(getAptitudeCost(prof["data-spellCasting"].Restricted))
   assert(getAptitudeCost(prof["data-spellCasting"]['Magic Ritual']))
-
-
-
 end
+
+function validate.validatetalent(name, talent)
+  valid(talent.group, "Talent needs group", name)
+  valid(talent.talentcategory, "Talent needs category", name)
+  valid(talent.content, "Talent needs content", name)
+  validnumber(talent.Cost, "Talent needs numeric cost", name)
+  validnumber(talent.Tiers, "Talent needs tiers", name)
+  validmaybenumber(talent["Cost per Tier"], "Talent needs tiers", name)
+end
+
 
 function validate.sanitisename(name)
   -- Remove '/'
