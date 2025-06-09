@@ -362,6 +362,10 @@ function validate.validatespelllist(name, list)
   if not list.Realm then warning("List missing Realm", name) end
   if not list.Name then warning("List missing Name", name) end
   if not list.Subtype then warning("List missing Subtype", name) end
+  -- If it's Arcane and NOT base it should have aspects
+  if list.Realm == 'Arcane' and not list.ListType:find("Base") then
+    valid(list['data-aspects'], "Arcane, non-base need aspects")
+  end
   if not list['data-spell'] then
     warning("Missing actual spells on the spelllist", name)
   else
@@ -387,7 +391,8 @@ function validate.validatespelllist(name, list)
       if not spell.range then warning("Spell missing range", spell.name, name) end
       -- FIXME: Validate type
       if not spell.type then warning("Spell missing type", spell.name, name) end
-      if not spell.description  then warning("Spell missing description", spell.name, name) end end end for i = 1,20 do
+      if not spell.description  then warning("Spell missing description", spell.name, name) end end end 
+  for i = 1,20 do
     if not foundlevels[i] then warning("Spell missing at level", i, name) end
   end
   if not foundlevels[25] then warning("Spell missing at level", 25, name) end
