@@ -432,7 +432,7 @@ function validate.validateprofession(name, prof)
     spent = spent + (getAptitudeCost(prof["data-spellCasting"].Open) * 3)
     -- Use 2 to capture the Fighters over purchase
     spent = spent + (getAptitudeCost(prof["data-CombatTraining"]["Combat Training 2"]) * 3)
-    if prof.Realm:find('/') then
+    if prof.Realm:find('/') or prof.Realm == "Arcane" then
       -- Hybrid
       spent = spent + 5
     end
