@@ -410,14 +410,14 @@ local costs = {
 }
 
 local maxcost = {
-	"Animal" = "4/6", "Awareness" = "4/6", "Battle Expertise" = "7/10",
-	"Body Discipline" = "6/8", "Brawn" = "6/8", "Combat Expertise" = "7/10",
-	"Composition" = "3/4", "Crafting" = "3/4", "Delving" = "7/10",
-	"Environmental" = "4/6", "Gymnastic" = "4/6", "Lore" = "2/4",
-	"Magical Expertise" = "7/10", "Medical" = "4/6", "Mental Discipline" = "5/7",
-	"Movement" = "4/6", "Performance Art" = "3/4", "Power Manipulation" = "9/12",
-	"Science" = "5/7", "Social" = "3/4", "Subterfuge" = "6/8",
-	"Technical" = "5/7", "Vocation" = "3/4",
+	Animal = "4/6", Awareness = "4/6", ["Battle Expertise"] = "7/10",
+	["Body Discipline"] = "6/8", Brawn = "6/8", ["Combat Expertise"] = "7/10",
+	Composition = "3/4", Crafting = "3/4", Delving = "7/10",
+	Environmental = "4/6", Gymnastic = "4/6", Lore = "2/4",
+	["Magical Expertise"] = "7/10", Medical = "4/6", ["Mental Discipline"] = "5/7",
+	Movement = "4/6", ["Performance Art"] = "3/4", ["Power Manipulation"] = "9/12",
+	Science = "5/7", Social = "3/4", Subterfuge = "6/8",
+	Technical = "5/7", Vocation = "3/4",
 };
 --[[
 "Combat Training" = "1      6/8",
@@ -437,12 +437,12 @@ local function getAptitudeCost(cost)
   end
   return costs[cost]
 end
-local function getMaxAptitude(category)
+local function getMaxAptitudeCost(category)
   if not maxcost[category] then
     print("Unknown Category", category)
     assert("Bad Category")
   end
-  return maxcost[category]	
+  return getAptitudeCost(maxcost[category])
 end
 
 function validate.validateprofession(name, prof)
@@ -463,13 +463,13 @@ function validate.validateprofession(name, prof)
       catcount = catcount + 1
       local aptitudecost = getAptitudeCost(cost);
       local maxaptitude = getMaxAptitudeCost(cat)
-      if aptitude > maxaptitude then
-        warning("Development cost of skill is too high", name, cost, cat, maxaptitude)
+      if aptitudecost < maxaptitude then
+        warning("Development cost of skill is too high", name, aptitudecost, cat, maxaptitude, maxcost[category])
       end
       spent = spent + aptitudecost
     end
     assert(catcount == 23)
-    
+
     spent = spent + (getAptitudeCost(prof["data-spellCasting"].Open) * 3)
     -- Use 2 to capture the Fighters over purchase
     spent = spent + (getAptitudeCost(prof["data-CombatTraining"]["Combat Training 2"]) * 3)
