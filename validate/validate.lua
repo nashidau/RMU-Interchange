@@ -409,12 +409,40 @@ local costs = {
   ["15/20"] = 0,
 }
 
+local maxcost = {
+	"Animal" = "4/6", "Awareness" = "4/6", "Battle Expertise" = "7/10",
+	"Body Discipline" = "6/8", "Brawn" = "6/8", "Combat Expertise" = "7/10",
+	"Composition" = "3/4", "Crafting" = "3/4", "Delving" = "7/10",
+	"Environmental" = "4/6", "Gymnastic" = "4/6", "Lore" = "2/4",
+	"Magical Expertise" = "7/10", "Medical" = "4/6", "Mental Discipline" = "5/7",
+	"Movement" = "4/6", "Performance Art" = "3/4", "Power Manipulation" = "9/12",
+	"Science" = "5/7", "Social" = "3/4", "Subterfuge" = "6/8",
+	"Technical" = "5/7", "Vocation" = "3/4",
+};
+--[[
+"Combat Training" = "1      6/8",
+"Combat Training" = "2   7/10",
+"Combat Training" = "3   12/15",
+"Combat Training" = "4   15/20",
+"Spellcasting - Base/Open" = "7/10",
+"Spellcasting - Ritual Magic" = "9/12",
+"Spellcasting - Closed" = "15/20",
+"Spellcasting - Arcane" = "15/20",
+"Spellcasting - Restricted" = "15/20",
+--]]
 local function getAptitudeCost(cost)
   if not costs[cost] then
     print("Unknown cost ", cost)
     assert("Bad cost")
   end
   return costs[cost]
+end
+local function getMaxAptitude(category)
+  if not maxcost[category] then
+    print("Unknown Category", category)
+    assert("Bad Category")
+  end
+  return maxcost[category]	
 end
 
 function validate.validateprofession(name, prof)
@@ -425,10 +453,23 @@ function validate.validateprofession(name, prof)
   if not prof['data-spellCasting'] then warning("Profession missing spell costs", name) end
   do
     local spent = 0;
-    for _, cost in pairs(prof['data-SkillCost']) do
-      spent = spent + getAptitudeCost(cost)
+    local catsseen = {}
+    local catcount = 0;
+    for cat, cost in pairs(prof['data-SkillCost']) do
+      if catsseen[cat] then
+	warning("Duplicate cost")
+      end
+      catsseen[cat] = true
+      catcount = catcount + 1
+      local aptitudecost = getAptitudeCost(cost);
+      local maxaptitude = getMaxAptitudeCost(cat)
+      if aptitude > maxaptitude then
+        warning("Development cost of skill is too high", name, cost, cat, maxaptitude)
+      end
+      spent = spent + aptitudecost
     end
-
+    assert(catcount == 23)
+    
     spent = spent + (getAptitudeCost(prof["data-spellCasting"].Open) * 3)
     -- Use 2 to capture the Fighters over purchase
     spent = spent + (getAptitudeCost(prof["data-CombatTraining"]["Combat Training 2"]) * 3)
@@ -450,6 +491,10 @@ function validate.validateprofession(name, prof)
   assert(getAptitudeCost(prof["data-CombatTraining"]["Combat Training 2"]))
   assert(getAptitudeCost(prof["data-CombatTraining"]["Combat Training 3"]))
   assert(getAptitudeCost(prof["data-CombatTraining"]["Combat Training 4"]))
+  assert(getAptitudeCost(prof["data-CombatTraining"]["Combat Training 1"]) >= getAptitudeCost("6/8"))
+  assert(getAptitudeCost(prof["data-CombatTraining"]["Combat Training 2"]) >= getAptitudeCost("7/10"))
+  assert(getAptitudeCost(prof["data-CombatTraining"]["Combat Training 3"]) >= getAptitudeCost("12/15"));
+  assert(getAptitudeCost(prof["data-CombatTraining"]["Combat Training 4"]) >= getAptitudeCost("15/20"));
 
   assert(getAptitudeCost(prof["data-spellCasting"].Base))
   assert(getAptitudeCost(prof["data-spellCasting"].Open))
@@ -457,6 +502,14 @@ function validate.validateprofession(name, prof)
   assert(getAptitudeCost(prof["data-spellCasting"].Arcane))
   assert(getAptitudeCost(prof["data-spellCasting"].Restricted))
   assert(getAptitudeCost(prof["data-spellCasting"]['Magic Ritual']))
+  assert(getAptitudeCost(prof["data-spellCasting"].Base) >= getAptitudeCost("7/10"))
+  assert(getAptitudeCost(prof["data-spellCasting"].Open) >= getAptitudeCost("9/12"))
+  assert(getAptitudeCost(prof["data-spellCasting"].Closed) >= getAptitudeCost("15/20"))
+  assert(getAptitudeCost(prof["data-spellCasting"].Arcane) >= getAptitudeCost("15/20"))
+  assert(getAptitudeCost(prof["data-spellCasting"].Restricted) >= getAptitudeCost("15/20"))
+  assert(getAptitudeCost(prof["data-spellCasting"]['Magic Ritual']) >= getAptitudeCost("9/12"))
+
+
 end
 
 function validate.validatetalent(name, talent)
