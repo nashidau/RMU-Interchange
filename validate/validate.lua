@@ -373,7 +373,7 @@ function validate.validatespelllist(name, list)
       if not spell.name then
 	warning("Spell list has spell with no name", name)
       elseif spellnames[spell.name] then
-	warning("Duplicate spell name", spell.name, name)
+	warning("Duplicate spell name", spell.name, spell.level, name)
       else
 	spellnames[spell.name] = true
       end
@@ -391,7 +391,26 @@ function validate.validatespelllist(name, list)
       if not spell.range then warning("Spell missing range", spell.name, name) end
       -- FIXME: Validate type
       if not spell.type then warning("Spell missing type", spell.name, name) end
-      if not spell.description  then warning("Spell missing description", spell.name, name) end end end 
+      if not spell.description  then warning("Spell missing description", spell.name, name) end
+
+      if spell.description then
+	if spell.description:match("^As") then
+	  local otherspell = spell.description:match("As <i>(.*)</i>, except")
+	  if not otherspell then
+	    warning("Spell description 'as' not following format", spell.name, list.name or name)
+	    print(spell.description)
+	  elseif not spellnames[otherspell] then
+	    warning("Could not find referenced spell", otherspell, spell.name, name)
+	  end
+	end
+	if spell.description:match("^%[RR Mod") then
+	  warning("Spell inline RR mod", spell.name, list.name or name)
+	end
+      end
+    end
+  end
+
+
   for i = 1,20 do
     if not foundlevels[i] then warning("Spell missing at level", i, name) end
   end
