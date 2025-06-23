@@ -394,8 +394,8 @@ function validate.validatespelllist(name, list)
       if not spell.description  then warning("Spell missing description", spell.name, name) end
 
       if spell.description then
-	if spell.description:match("^As") then
-	  local otherspell = spell.description:match("As <i>(.*)</i>, except")
+	if spell.description:match("^%s*As") then
+	  local otherspell = spell.description:match("^%s*As <i>(.*)</i>, except")
 	  if not otherspell then
 	    warning("Spell description 'as' not following format", spell.name, list.name or name)
 	    print(spell.description)
