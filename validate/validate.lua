@@ -470,15 +470,15 @@ end
 
 function validate.validateprofession(name, prof)
   if not prof.content then warning("Profession missing content", name) end
-  if not prof['data-SkillCost'] then warning("Profession missing skill costs", name) end
+  if not prof['data-skillCost'] then warning("Profession missing skill costs (skillCost)", name) end
   if not prof['data-knacks'] then warning("Profession missing knacks", name) end
   if not prof['data-CombatTraining'] then warning("Profession missing Combat Training costs", name) end
-  if not prof['data-spellCasting'] then warning("Profession missing spell costs", name) end
+  if not prof['data-Spellcasting'] then warning("Profession missing spell costs (Spellcasting)", name) end
   do
     local spent = 0;
     local catsseen = {}
     local catcount = 0;
-    for cat, cost in pairs(prof['data-SkillCost']) do
+    for cat, cost in pairs(prof['data-skillCost']) do
       if catsseen[cat] then
 	warning("Duplicate cost")
       end
@@ -493,11 +493,11 @@ function validate.validateprofession(name, prof)
     end
     assert(catcount == 23)
 
-    spent = spent + (getAptitudeCost(prof["data-spellCasting"].Open) * 3)
+    spent = spent + (getAptitudeCost(prof["data-Spellcasting"].Open) * 3)
     -- Use 2 to capture the Fighters over purchase
     spent = spent + (getAptitudeCost(prof["data-CombatTraining"]["Combat Training 2"]) * 3)
     if prof.Realm:find('/') or prof.Realm == "Arcane" then
-      -- Hybrid
+      -- Hybrid or Arcane
       spent = spent + 5
     end
     if prof.Realm ~= "None" then
@@ -519,18 +519,18 @@ function validate.validateprofession(name, prof)
   assert(getAptitudeCost(prof["data-CombatTraining"]["Combat Training 3"]) >= getAptitudeCost("12/15"));
   assert(getAptitudeCost(prof["data-CombatTraining"]["Combat Training 4"]) >= getAptitudeCost("15/20"));
 
-  assert(getAptitudeCost(prof["data-spellCasting"].Base))
-  assert(getAptitudeCost(prof["data-spellCasting"].Open))
-  assert(getAptitudeCost(prof["data-spellCasting"].Closed))
-  assert(getAptitudeCost(prof["data-spellCasting"].Arcane))
-  assert(getAptitudeCost(prof["data-spellCasting"].Restricted))
-  assert(getAptitudeCost(prof["data-spellCasting"]['Magic Ritual']))
-  assert(getAptitudeCost(prof["data-spellCasting"].Base) >= getAptitudeCost("7/10"))
-  assert(getAptitudeCost(prof["data-spellCasting"].Open) >= getAptitudeCost("9/12"))
-  assert(getAptitudeCost(prof["data-spellCasting"].Closed) >= getAptitudeCost("15/20"))
-  assert(getAptitudeCost(prof["data-spellCasting"].Arcane) >= getAptitudeCost("15/20"))
-  assert(getAptitudeCost(prof["data-spellCasting"].Restricted) >= getAptitudeCost("15/20"))
-  assert(getAptitudeCost(prof["data-spellCasting"]['Magic Ritual']) >= getAptitudeCost("9/12"))
+  assert(getAptitudeCost(prof["data-Spellcasting"].Base))
+  assert(getAptitudeCost(prof["data-Spellcasting"].Open))
+  assert(getAptitudeCost(prof["data-Spellcasting"].Closed))
+  assert(getAptitudeCost(prof["data-Spellcasting"].Arcane))
+  assert(getAptitudeCost(prof["data-Spellcasting"].Restricted))
+  assert(getAptitudeCost(prof["data-Spellcasting"]['Magic Ritual']))
+  assert(getAptitudeCost(prof["data-Spellcasting"].Base) >= getAptitudeCost("7/10"))
+  assert(getAptitudeCost(prof["data-Spellcasting"].Open) >= getAptitudeCost("9/12"))
+  assert(getAptitudeCost(prof["data-Spellcasting"].Closed) >= getAptitudeCost("15/20"))
+  assert(getAptitudeCost(prof["data-Spellcasting"].Arcane) >= getAptitudeCost("15/20"))
+  assert(getAptitudeCost(prof["data-Spellcasting"].Restricted) >= getAptitudeCost("15/20"))
+  assert(getAptitudeCost(prof["data-Spellcasting"]['Magic Ritual']) >= getAptitudeCost("9/12"))
 
 
 end
