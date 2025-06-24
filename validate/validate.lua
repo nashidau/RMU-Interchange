@@ -395,12 +395,16 @@ function validate.validatespelllist(name, list)
 
       if spell.description then
 	if spell.description:match("^%s*As") then
-	  local otherspell = spell.description:match("^%s*As <i>(.*)</i>, except")
-	  if not otherspell then
-	    warning("Spell description 'as' not following format", spell.name, list.name or name)
-	    print(spell.description)
-	  elseif not spellnames[otherspell] then
-	    warning("Could not find referenced spell", otherspell, spell.name, name)
+	  if spell.description:match("As any") then
+	    -- do nothing
+	  else
+	    local otherspell = spell.description:match("^%s*As <i>(.*)</i>, except")
+	    if not otherspell then
+	      warning("Spell description 'as' not following format", spell.name, list.name or name)
+	      print(spell.description)
+	    elseif not spellnames[otherspell] then
+	      warning("Could not find referenced spell", otherspell, spell.name, name)
+	    end
 	  end
 	end
 	if spell.description:match("^%[RR Mod") then
