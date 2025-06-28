@@ -407,7 +407,7 @@ function validate.validatespelllist(name, list)
 	    end
 	  end
 	end
-	if spell.description:match("^%[RR Mod") then
+	if spell.description:match("RR Mod:") then
 	  warning("Spell inline RR mod", spell.name, list.name or name)
 	end
       end
@@ -534,6 +534,33 @@ function validate.validateprofession(name, prof)
 
 
 end
+
+
+-- Returns cost, maxtiers, pertier (if not equal to cost)
+-- Formats:  "X"  "X + X / Tier",  "X / Y" (two tiers of those costs"
+function validate.parseTalentCost(cost)
+  local base, tiercost, second;
+  if type(cost) == 'number' then return cost, 1, nil end
+  base = cost:match("^(-?%d+)$")
+  if base then
+    return tonumber(base), 1, nil
+  end
+  base = cost:match("^(-?%d+) / Tier$")
+  if base then
+    return tonumber(base), 10, nil
+  end
+  base, tiercost = cost:match("^(%d+)%s*%+%s*(%d*) / Tier")
+  if base then
+    return tonumber(base), 10, tonumber(tiercost)
+  end
+  base, second = cost:match("^(%d+)%s*/%s*(%d*)$")
+  if base then
+    base = tonumber(base)
+    second = tonumber(second)
+    return base, 2, second - base;
+  end
+  return nil, nil, nil
+end 
 
 function validate.validatetalent(name, talent)
   valid(talent.group, "Talent needs group", name)
