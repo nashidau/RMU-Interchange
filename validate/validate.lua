@@ -571,6 +571,15 @@ function validate.validatetalent(name, talent)
   validmaybenumber(talent["Cost per Tier"], "Talent needs tiers", name)
 end
 
+function validate.validatetp(name, tp)
+  valid(tp.name, "TP needs name", name)
+  valid(tp.content, "TP needs content", name)
+  valid(tp.requires, "TP needs requires", name)
+  valid(tp.grants, "TP needs grants", name)
+  valid(tp.talentprereq, "TP needs prerequisites", name)
+  valid(tp.bonus, "TP needs bonus", name)
+end
+
 
 function validate.sanitisename(name)
   -- Remove '/'
