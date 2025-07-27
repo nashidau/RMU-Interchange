@@ -22,7 +22,7 @@ icons.textborder = 6
 
 icons.imagesize ="280x280";
 icons.framesize = "250x250";
-icons.textarea = "220x220";
+icons.textarea = "170x170";
 icons.textborder = 8
 
 
@@ -33,14 +33,18 @@ icons.cmdBackground = string.format([[\( %s -resize %s\! \) -gravity Center -com
 			icons.background, icons.framesize);
 icons.cmdFrame = string.format([[\( %s \) -scale %s -composite]], icons.frame, icons.imagesize);
 
-function icons.makeTextIcon(name, out)
+function icons.makeTextIcon(name, out, bg, frame)
     local cmdlist = {}
-    table.insert(cmdlist, icons.cmdBaseimage);
-    table.insert(cmdlist, icons.cmdBackground);
+    local cmdBaseimage = string.format("magick -size %s xc:transparent ", icons.imagesize);
+    local cmdBackground = string.format([[\( %s -resize %s\! \) -gravity Center -composite ]],
+			bg or icons.background, icons.framesize);
+    local cmdFrame = string.format([[\( %s \) -scale %s -composite]], frame or icons.frame, icons.imagesize);
+    table.insert(cmdlist, cmdBaseimage);
+    table.insert(cmdlist, cmdBackground);
     -- Now render the text
     table.insert(cmdlist, string.format([[\( -font PragRoman -gravity Center -stroke black -strokewidth %d -fill black -background none  -size %s caption:'%s' \) -gravity Center -composite]], icons.textborder, icons.textarea, name))
     table.insert(cmdlist, string.format([[\( -font PragRoman -gravity Center -fill white -strokewidth 0  -stroke white -background none  -size %s caption:'%s' \) -gravity Center -composite]], icons.textarea, name))
-    table.insert(cmdlist, icons.cmdFrame);
+    table.insert(cmdlist, cmdFrame);
     table.insert(cmdlist, "-depth 8")
     table.insert(cmdlist, out);
 
