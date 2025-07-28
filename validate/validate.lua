@@ -4,6 +4,7 @@
 local validate = {}
 local open = io.open
 local json = assert(require[[json]])
+local colors = assert(require[[ansicolors]])
 
 -- Get our path
 local path = "./"
@@ -24,7 +25,7 @@ end
 local warningcount = 0
 local function warning(...)
   warningcount = warningcount + 1
-  print("", ...)
+  print("", colors("%{red}Warning"), ...)
   return false
 end
 validate.warning = warning
@@ -531,6 +532,11 @@ function validate.validateprofession(name, prof)
   assert(getAptitudeCost(prof["data-Spellcasting"].Arcane) >= getAptitudeCost("15/20"))
   assert(getAptitudeCost(prof["data-Spellcasting"].Restricted) >= getAptitudeCost("15/20"))
   assert(getAptitudeCost(prof["data-Spellcasting"]['Magic Ritual']) >= getAptitudeCost("9/12"))
+
+  local knacks = #prof['data-knacks'];
+  if knacks ~= 15 then
+    warning("Profession needs 15 knacks; got", knacks)
+  end
 
 
 end
