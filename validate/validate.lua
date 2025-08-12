@@ -399,7 +399,7 @@ function validate.validatespelllist(name, list)
 	  if spell.description:match("As any") then
 	    -- do nothing
 	  else
-	    local otherspell = spell.description:match("^%s*As <i>(.*)</i>, except")
+	    local otherspell = spell.description:match("^%s*As _(.*)_, except")
 	    if not otherspell then
 	      warning("Spell description 'as' not following format", spell.name, list.name or name)
 	      print(spell.description)
