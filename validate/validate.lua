@@ -581,13 +581,39 @@ function validate.validatetalent(name, talent)
   validmaybenumber(talent["Cost per Tier"], "Talent needs tiers", name)
 end
 
+
+local tpreqfields = { skill = true, specialisation = true, display = true, ranks = true }
+local tpfields = { name = true, content = true, requires = true, grants = true,
+      talentprereq = true, bonus = true }
+
 function validate.validatetp(name, tp)
+  for field, _ in pairs(tp) do
+    valid(tpfields[field], "Invalid field in TP", field, name)
+  end
   valid(tp.name, "TP needs name", name)
   valid(tp.content, "TP needs content", name)
   valid(tp.requires, "TP needs requires", name)
   valid(tp.grants, "TP needs grants", name)
   valid(tp.talentprereq, "TP needs prerequisites", name)
   valid(tp.bonus, "TP needs bonus", name)
+
+  if tp.requires then
+    local ranks = 0
+    for _, req in ipairs(tp.requires) do
+      -- Check all fields are valid
+      for field, _ in pairs(req) do
+	valid(tpreqfields[field], "Invalid field in TP requires", field, name)
+      end
+
+      valid(req.display, "display not set", name)
+      valid(req.skill, "Skill not set", name)
+      valid(req.ranks, "Missing ranks", name)
+      if req.ranks then
+	ranks = ranks + req.ranks
+      end
+    end
+    valid(ranks == 8, "Required Ranks should be 8", ranks, name)
+  end
 end
 
 
