@@ -582,7 +582,7 @@ function validate.validatetalent(name, talent)
 end
 
 
-local tpreqfields = { skill = true, specialisation = true, display = true, ranks = true }
+local tpreqfields = { skill = true, category = true, specialisation = true, display = true, ranks = true }
 local tpfields = { name = true, content = true, requires = true, grants = true,
       talentprereq = true, bonus = true }
 
@@ -606,7 +606,7 @@ function validate.validatetp(name, tp)
       end
 
       valid(req.display, "display not set", name)
-      valid(req.skill, "Skill not set", name)
+      valid(req.skill or req.category, "Skill not set", name)
       valid(req.ranks, "Missing ranks", name)
       if req.ranks then
 	ranks = ranks + req.ranks
