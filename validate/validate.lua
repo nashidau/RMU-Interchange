@@ -58,6 +58,7 @@ end
 -- If the file ends in .json assume json.
 -- If lua or ldata parse as a lua program
 function validate.loadfile(readpath)
+  assert(readpath)
   if readpath:match".lua$" or readpath:match".ldata$" then
     return dofile(readpath)
   elseif readpath:match".json" then
