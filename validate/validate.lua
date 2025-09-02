@@ -406,6 +406,14 @@ function validate.validatespelllist(name, list)
 	      otherspell = spell.description:match("^%s*As <em>(.*)</em>, except")
 	    end
 	    if not otherspell then
+	      -- Blood Arcana
+	      otherspell = spell.description:match("%s*As _(.*)), including the requirement")
+	    end
+	    if not otherspell then
+	      -- Blood Arcana
+	      otherspell = spell.description:match("%s*As <em>(.*)</em>, including the requirement")
+	    end
+	    if not otherspell then
 	      warning("Spell description 'as' not following format", spell.name, list.name or name)
 	      print(spell.description)
 	    elseif not spellnames[otherspell] then
@@ -502,8 +510,8 @@ function validate.validateprofession(name, prof)
     spent = spent + (getAptitudeCost(prof["data-Spellcasting"].Open) * 3)
     -- Use 2 to capture the Fighters over purchase
     spent = spent + (getAptitudeCost(prof["data-CombatTraining"]["Combat Training 2"]) * 3)
-    if prof.Realm:find('/') or prof.Realm == "Arcane" then
-      -- Hybrid or Arcane
+    if prof.Realm:find('/')  then
+      -- Hybrid
       spent = spent + 5
     end
     if prof.Realm ~= "None" then
