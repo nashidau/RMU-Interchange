@@ -24,7 +24,7 @@
   "lb": { "table": "Bow, Long", "size": 0, "type": "ranged", "ri": 100 },
   "lba": { "display": "Lightning Ball", "table": "Ball, Lightning", "size": 0, "type": "ball" },
   "lbo": { "table": "Bolt, Lightning", "size": 0, "type": "ranged", "display": "Ligtning Bolt" },
-  "lc": { "table": "Crossbow", "size": 0, "type": "ranged", "display": "Light Crossbox" },
+  "lc": { "table": "Crossbow", "size": 0, "type": "ranged", "display": "Light Crossbow" },
   "ls": { "display": "Long Sword", "table": "Arming Sword", "size": 1, "type": "melee" },
   "ma": { "display": "Mace", "table": "Mace", "size": 0, "type": "melee" },
   "px": { "display": "Pole Axe", "size" : 1, "table": "War Hammer", "type": "melee" },
