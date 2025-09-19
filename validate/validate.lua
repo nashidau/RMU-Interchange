@@ -493,7 +493,12 @@ function validate.validateprofession(name, prof)
     local spent = 0;
     local catsseen = {}
     local catcount = 0;
-    for cat, cost in pairs(prof['data-skillCost']) do
+    local cnames = {}
+    for n in pairs(prof['data-skillCost']) do table.insert(cnames, n) end
+    table.sort(cnames)
+    local aptitudes = {}
+    for i, cat in pairs(cnames) do
+      local cost = prof['data-skillCost'][cat]
       if catsseen[cat] then
 	warning("Duplicate cost")
       end
@@ -501,6 +506,8 @@ function validate.validateprofession(name, prof)
       catcount = catcount + 1
       local aptitudecost = getAptitudeCost(cost);
       local maxaptitude = getMaxAptitudeCost(cat)
+      table.insert(aptitudes, string.format("%3d %s %s  (%d Apt/%d Max %s)",
+	    aptitudecost - maxaptitude, cost, cat, aptitudecost, maxaptitude, maxcost[cat]))
       if aptitudecost < maxaptitude then
         warning("Development cost of skill is too high", name, aptitudecost, cat, maxaptitude, maxcost[category])
       end
@@ -522,6 +529,7 @@ function validate.validateprofession(name, prof)
 
     if spent ~= 219 then
       warning("Profession costs should be 219", spent, name)
+      print(table.concat(aptitudes, "\n"));
     end
   end
   -- Also check the other Combat Training skills are valid values
