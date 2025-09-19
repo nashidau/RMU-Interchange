@@ -483,6 +483,7 @@ local function getMaxAptitudeCost(category)
 end
 
 function validate.validateprofession(name, prof)
+  if not prof then warning("Need to pass profession object") end
   if not prof.content then warning("Profession missing content", name) end
   if not prof['data-skillCost'] then warning("Profession missing skill costs (skillCost)", name) end
   if not prof['data-knacks'] then warning("Profession missing knacks", name) end
@@ -520,7 +521,7 @@ function validate.validateprofession(name, prof)
     end
 
     if spent ~= 219 then
-      warning("Profession costs should be 219", spent, prof.Name)
+      warning("Profession costs should be 219", spent, name)
     end
   end
   -- Also check the other Combat Training skills are valid values
