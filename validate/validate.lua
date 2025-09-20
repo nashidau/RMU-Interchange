@@ -231,7 +231,24 @@ function validate.validatecreature(cr)
     warning("Creature has no name")
   end
 
-  if not cr.AT or cr.AT < 1 or cr.AT > 10 then
+  if not cr.AT then
+    warning("AT missing", name)
+  elseif type(cr.AT) == "string" then
+    local body,head,arms,legs = cr.AT:match("(%d+),(%d+),(%d+),(%d+)");
+    print("AT is Torso %d Head %d Arm %d Leg %d", body,head,arms,legs)
+    if tonumber(body) == nil or tonumber(body) < 1 or tonumber(body) > 10 then
+      warning("AT Body is invalid", body, cr.AT, name)
+    end
+    if tonumber(head) == nil or tonumber(head) < 1 or tonumber(head) > 10 then
+      warning("AT Head is invalid", head, cr.AT, name)
+    end
+    if tonumber(arms) == nil or tonumber(arms) < 1 or tonumber(arms) > 10 then
+      warning("AT Arms is invalid", arms, cr.AT, name)
+    end
+    if tonumber(legs) == nil or tonumber(legs) < 1 or tonumber(legs) > 10 then
+      warning("AT Legs is invalid", legs, cr.AT, name)
+    end
+  elseif cr.AT < 1 or cr.AT > 10 then
     warning("Invalid AT", cr.AT, name)
   end
 
