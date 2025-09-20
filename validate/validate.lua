@@ -160,6 +160,16 @@ function validate.splitold(inputstr, sep)
   return t
 end
 
+function validate.checksize(creature, attack, size, sizen)
+  local validsizees = {
+    MI = 1, DI = 2, M T = 3, S = 4, M = 5, B = 6,
+    L= 7, H = 8, G = 9, E = 10, I = 11, O = 12, V = 13 }
+  if not validsizes[size] then warning("Unknown attack size", size, attack, creature) end
+  if sizen and validsizes[size] ~= sizen then
+    warning("Size and numeric code don't match", size, validsizes[size], sizen, attack, creature)
+  end
+end
+
 -- Validate the [] bit of an attack.
 --  Can be:
 --    [Crit Name]
@@ -235,7 +245,6 @@ function validate.validatecreature(cr)
     warning("AT missing", name)
   elseif type(cr.AT) == "string" then
     local body,head,arms,legs = cr.AT:match("(%d+),(%d+),(%d+),(%d+)");
-    print("AT is Torso %d Head %d Arm %d Leg %d", body,head,arms,legs)
     if tonumber(body) == nil or tonumber(body) < 1 or tonumber(body) > 10 then
       warning("AT Body is invalid", body, cr.AT, name)
     end
@@ -283,9 +292,11 @@ function validate.validatecreature(cr)
     warning("Creature has no attacks", name);
   else
     for _, attack in ipairs(cr['data-attack']) do
-      local ob, _, _, code = attack.attack:match(
-	  "^(-?%d*)([A-Z]I?)%((%d*)%)([a-z]*)")
-      --print(attack.attack, ob, size, sizen, code)
+      local ob, size, sizen, code = attack.attack:match(
+	  "^(-?%d*)([A-Z][Ii]?)%((%d*)%)([a-z]*)")
+      if not ob then
+	ob, size, code = attack.attack:match("^(-?%d*)([A-Z][Ii]?)([a-z]*)")
+      end
       if not ob then
 	warning("Unable to match string to get OB", attack.attack, name)
       else
@@ -296,7 +307,7 @@ function validate.validatecreature(cr)
 	  warning("OB is too low", obn, attack.attack, name)
 	end
       end
-      -- FIXME: Validate size
+      checksize(name, attack.attack, size, sizen)
       if not code then
 	warning("Unable to match to get code", attack.attack, name)
       elseif not validate._attacks[code] then
