@@ -162,7 +162,7 @@ end
 
 function validate.checksize(creature, attack, size, sizen)
   local validsizes = {
-    MI = 1, DI = 2, T = 3, S = 4, M = 5, B = 6,
+    MI = 1, D = 2, T = 3, S = 4, M = 5, B = 6,
     L= 7, H = 8, G = 9, E = 10, I = 11, O = 12, V = 13 }
   if not validsizes[size] then warning("Unknown attack size", size, attack, creature) end
   if sizen and validsizes[size] ~= tonumber(sizen) then
