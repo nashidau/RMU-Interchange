@@ -53,6 +53,32 @@ function icons.makeTextIcon(name, out, bg, frame)
 
 end
 
+function icons.makeImageIcon(filename, x, y, w, h, out, bg, frame)
+    local cmdlist = {}
+    local cmdBaseimage = string.format("magick -size %s xc:transparent ", icons.imagesize);
+    local cmdBackground = string.format([[\( %s -resize %s\! \) -gravity Center -composite ]],
+			bg or icons.background, icons.framesize);
+    local cmdFrame = string.format([[\( %s \) -scale %s -composite]], frame or icons.frame, icons.imagesize);
+    local cmdImage = string.format([["%s" -crop %dx%d+%d+%d -resize %s ]], filename, w, h, x, y,
+	    icons.framesize)
+
+    table.insert(cmdlist, cmdBaseimage);
+    table.insert(cmdlist, cmdBackground);
+    table.insert(cmdlist, cmdImage);
+    -- Now render the text
+
+    --table.insert(cmdlist, string.format([[\( -font PragRoman -gravity Center -stroke black -strokewidth %d -fill black -background none  -size %s caption:'%s' \) -gravity Center -composite]], icons.textborder, icons.textarea, name))
+    --table.insert(cmdlist, string.format([[\( -font PragRoman -gravity Center -fill white -strokewidth 0  -stroke white -background none  -size %s caption:'%s' \) -gravity Center -composite]], icons.textarea, name))
+    table.insert(cmdlist, cmdFrame);
+    table.insert(cmdlist, "-depth 8")
+    table.insert(cmdlist, out);
+
+    print(table.concat(cmdlist, " "));
+    os.execute(table.concat(cmdlist, " "));
+
+end
+
+
 
 return icons;
 
