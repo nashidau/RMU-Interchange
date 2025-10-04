@@ -483,6 +483,7 @@ local maxcost = {
 	Movement = "4/6", ["Performance Art"] = "3/4", ["Power Manipulation"] = "9/12",
 	Science = "5/7", Social = "3/4", Subterfuge = "6/8",
 	Technical = "5/7", Vocation = "3/4",
+	Spellcasting = "7/10", ["Combat Training"] = "7/10",
 };
 --[[
 "Combat Training" = "1      6/8",
@@ -519,6 +520,7 @@ function validate.validateprofession(name, prof)
   if not prof['data-Spellcasting'] then warning("Profession missing spell costs (Spellcasting)", name) end
   do
     local spent = 0;
+    local aptitudespent = 0
     local catsseen = {}
     local catcount = 0;
     local cnames = {}
@@ -536,28 +538,62 @@ function validate.validateprofession(name, prof)
       local maxaptitude = getMaxAptitudeCost(cat)
       table.insert(aptitudes, string.format("%3d %s %s  (%d Apt/%d Max %s)",
 	    aptitudecost - maxaptitude, cost, cat, aptitudecost, maxaptitude, maxcost[cat]))
+      aptitudespent = aptitudespent + (aptitudecost - maxaptitude)
       if aptitudecost < maxaptitude then
-        warning("Development cost of skill is too high", name, aptitudecost, cat, maxaptitude, maxcost[category])
+        warning("Development cost of skill is too high", name, aptitudecost, cat, maxaptitude,
+	    maxcost[category])
       end
       spent = spent + aptitudecost
     end
     assert(catcount == 23)
 
-    spent = spent + (getAptitudeCost(prof["data-Spellcasting"].Open) * 3)
+    do
+      local apcost = getAptitudeCost(prof["data-Spellcasting"].Open);
+      local maxapcost = getMaxAptitudeCost("Spellcasting")
+      if apcost < maxapcost then
+        warning("Development cost of skill is too high", "Spellcasting", apcost, maxapcost)
+      end
+      table.insert(aptitudes, string.format("%3d %s %s  (%d Apt/%d Max %s)",
+	    apcost - maxapcost, prof['data-Spellcasting'].Open, "Spellcasting", apcost, maxapcost,
+	    maxcost['Spellcasting']))
+      aptitudespent  = aptitudespent + (apcost - maxapcost) * 3;
+      spent = spent + apcost * 3;
+    end
     -- Use 2 to capture the Fighters over purchase
-    spent = spent + (getAptitudeCost(prof["data-CombatTraining"]["Combat Training 2"]) * 3)
-    if prof.Realm:find('/')  then
+    do
+      local apcost = getAptitudeCost(prof["data-CombatTraining"]["Combat Training 2"])
+      local maxapcost = getMaxAptitudeCost("Combat Training")
+      if apcost < maxapcost then
+        warning("Development cost of skill is too high", "Combat Training", apcost, maxapcost)
+      end
+      table.insert(aptitudes, string.format("%3d %s %s  (%d Apt/%d Max %s)",
+	    apcost - maxapcost, prof['data-CombatTraining']['Combat Training 2'], "Combat Training",
+	    apcost, maxapcost, maxcost['Combat Training']))
+      aptitudespent  = aptitudespent + (apcost - maxapcost) * 3;
+      spent = spent + apcost * 3;
+    end
+    if prof.Name == "Archmage" then
+      -- SuperHybrid
+      spent = spent + 10
+      aptitudespent = aptitudespent + 10
+      table.insert(aptitudes, string.format("%3d Hybrid Triple Realm Penalty", 10))
+    elseif prof.Realm:find('/')  then
       -- Hybrid
       spent = spent + 5
+      aptitudespent = aptitudespent + 5
+      table.insert(aptitudes, string.format("%3d Hybrid Realm Penalty", 5))
     end
     if prof.Realm ~= "None" then
       -- Caster in general (6 base lists)
       spent = spent + 4
+      aptitudespent = aptitudespent + 4
+      table.insert(aptitudes, string.format("%3d Base Lists cost", 4))
     end
 
-    if spent ~= 219 then
-      warning("Profession costs should be 219", spent, name)
+    if aptitudespent ~= 75 or spent ~= 219 then
+      warning("Profession costs should be 219 total or 75 Apt", spent, aptitudespent, name)
       print(table.concat(aptitudes, "\n"));
+      print(string.format("%d/75 aptitudes", aptitudespent))
     end
   end
   -- Also check the other Combat Training skills are valid values
@@ -661,6 +697,130 @@ function validate.validatetp(name, tp)
     valid(ranks == 8, "Required Ranks should be 8", ranks, name)
   end
 end
+
+
+local shieldTypeShort = { N = "Normal", W = "Wall", F = "Full", T = "Target", none = "None" };
+
+-- Returns an three arguments:
+--  AT
+--  DB
+--  Defenses
+-- Defenses is an array of possible defense types
+--  [ { name : "Name of Defense", dbmod : N, action: [auto, free, concentration, full] }, ... ]
+-- The DB mod should be added to the base DB.
+-- Assuming input format:     "AT/DB": "7/31 [21/100]  (none)",
+-- The field may have \nñ or ñ in the middle - this gives DB for different movement
+-- modes.
+-- Shield should be "none", "Target", "Normal", "Wall" "Full"
+function validate.parseATDB(str, creature, movelist, skillslist)
+  -- Get at, base db and shield.  Running Ranks is verification only
+  local at, db, rranks, rbonus, shield = str:match("(-?%d*)/(-?%d*)%s*%[(-?%d*)/(-?%d*)%].*%((.*)%)")
+  at = tonumber(at);
+  db = tonumber(db)
+  rranks = tonumber(rranks)
+  rbonus = tonumber(rbonus)
+
+  -- Loop through the skills and build an index
+  local skills = {}
+  for _, skill in ipairs(skillslist) do
+    skills[skill.skill] = skill
+  end
+
+  if skills.Running and not skills.Flying and not skills.Swimming and not skills.Climbing then
+    if skills.Running.ranks ~= rranks then
+      warning("Running ranks doesn't match defense", skills.Running.ranks, rranks, str,
+	  creature)
+    end
+
+    if skills.Running.bonus ~= rbonus then
+      warning("Running bonus doesn't match defense", skills.Running.bonus, rbonus, creature)
+    end
+  end
+
+  -- Used as bool and value, if non-zero has a shield
+  local shieldbonus = 0
+  local shieldranks = 0
+  local shieldfull = 0
+  local shieldtype = 'none'
+  if shield == 'none' then
+    shieldbonus = 0
+  else
+    local stype, sbonus, sranks, sfull = shield:match("([NWFT])(%d*)(+%d*)/(+%d*)")
+    shieldbonus = tonumber(sbonus) or 0
+    shieldranks = tonumber(sranks) or 0
+    shieldfull = tonumber(sfull) or 0
+    shieldtype = shieldTypeShort[stype]
+  end
+
+  local defenses = {}
+
+  -- Loop through the movements and generate defenses for each
+  for _, move in ipairs(movelist) do
+    -- Remove anything after the comma
+    local type = move.type:gsub(",.*", "")
+
+    if type == "Walking" or type == "Walk" or type == "Shade Speed" then
+      local ranks = skills.Running.ranks;
+      local bonus = skills.Running.bonus;
+      table.insert(defenses, {name="Passive Dodge", dbmod = ranks, action="auto"} )
+      table.insert(defenses, {name="Partial Dodge", dbmod = math.floor(bonus/2), action="concentration"} )
+      table.insert(defenses, {name="Full Dodge", dbmod = bonus, action="full"} )
+      if shieldbonus > 0 then
+	-- Shield gives us passive block, partial block, fullblock
+	table.insert(defenses, {name=string.format("Passive Block (%s)", shieldtype), 
+				dbmod = shieldbonus, action = "auto"});
+	table.insert(defenses, {name=string.format("Partial Block (%s)", shieldtype),
+				dbmod = shieldbonus + shieldranks, action = "concentration"});
+	table.insert(defenses, {name=string.format("Full Block (%s)", shieldtype),
+				dbmod = shieldbonus + shieldfull, action = "full"});
+      end
+    elseif type == "Wings" then
+      if not skills.Flying then
+	warning("Flys, but no skill", creature, move.type)
+      else
+	local ranks = skills.Flying.ranks;
+	local bonus = skills.Flying.bonus;
+	table.insert(defenses, {name="Passive Dodge (Flying)", dbmod = ranks, action="auto"} )
+	table.insert(defenses, {name="Partial Dodge (Flying)", dbmod = math.floor(bonus/2), action="concentration"} )
+	table.insert(defenses, {name="Full Dodge (Flying)", dbmod = bonus, action="full"} )
+      end
+    elseif type == "Burrowing" then
+      -- Cover; but no defenses - should all have another move
+    elseif type == "Climbing" then
+      if not skills.Climbing then
+	warning("Climbs, but no skill", creature, move.type)
+      else
+	local ranks = skills.Climbing.ranks;
+	local bonus = skills.Climbing.bonus;
+	table.insert(defenses, {name="Passive Dodge (Climb)", dbmod = ranks, action="auto"} )
+	table.insert(defenses, {name="Partial Dodge (Climb)", dbmod = math.floor(bonus/2), action="concentration"} )
+	table.insert(defenses, {name="Full Dodge (Climb)", dbmod = bonus, action="full"} )
+      end
+    elseif type == "Leaping" then
+      -- No special defenses
+    elseif type == "Swimming" then
+      if not skills.Swimming then
+	warning("Swims, but no skill", creature, move.type)
+      else
+	local ranks = skills.Swimming.ranks;
+	local bonus = skills.Swimming.bonus;
+	table.insert(defenses, {name="Passive Dodge (Swim)", dbmod = ranks, action="auto"} )
+	table.insert(defenses, {name="Partial Dodge (Swim)", dbmod = math.floor(bonus/2), action="concentration"} )
+	table.insert(defenses, {name="Full Dodge (Swim)", dbmod = bonus, action="full"} )
+      end
+    elseif type == "Rooted" then
+      -- No defenses.
+      if shieldbonus > 0 then warning("Shield Rooted"); end
+    else
+      warning("Unknown Move", type, move.type, creature)
+    end
+  end
+
+  return at, db, defenses;
+end
+
+
+
 
 
 function validate.sanitisename(name)
