@@ -742,7 +742,7 @@ function validate.parseATDB(str, creature, movelist, skillslist)
   local shieldranks = 0
   local shieldfull = 0
   local shieldtype = 'none'
-  if shield == 'none' then
+  if not shield or shield == 'none' then
     shieldbonus = 0
   else
     local stype, sbonus, sranks, sfull = shield:match("([NWFT])(%d*)(+%d*)/(+%d*)")
