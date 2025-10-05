@@ -437,12 +437,21 @@ function validate.validatespelllist(name, list)
 	    end
 	    if not otherspell then
 	      -- Blood Arcana
-	      otherspell = spell.description:match("%s*As _(.*)), including the requirement")
+	      otherspell = spell.description:match("%s*As _(.*)_, including the requirement")
 	    end
 	    if not otherspell then
 	      -- Blood Arcana
 	      otherspell = spell.description:match("%s*As <em>(.*)</em>, including the requirement")
 	    end
+	    if not otherspell then
+	      -- Arcane Companion
+	      otherspell = spell.description:match("%s*As _(.*)_, including increasing")
+	    end
+	      if not otherspell then
+	      -- Arcane Companion
+	      otherspell = spell.description:match("%s*As <em>(.*)</em>, including increasing")
+	    end
+
 	    if not otherspell then
 	      warning("Spell description 'as' not following format", spell.name, list.name or name)
 	      print(spell.description)
