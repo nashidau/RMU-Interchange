@@ -241,6 +241,8 @@ function validate.validatecreature(cr)
     warning("Creature has no name")
   end
 
+  valid(cr.initiative, "Missing initiaive", name)
+
   if not cr.AT then
     warning("AT missing", name)
   elseif type(cr.AT) == "string" then
