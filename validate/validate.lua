@@ -22,10 +22,16 @@ function validate.readfile(readpath)
     return content
 end
 
+validate.exitOnWarning = false;
+
 local warningcount = 0
 local function warning(...)
   warningcount = warningcount + 1
   print("", colors("%{red}Warning"), ...)
+  if validate.exitOnWarning then
+    print(colors("%{red} exitOnWarning is set... exiting"))
+    os.exit(1)
+  end
   return false
 end
 validate.warning = warning
