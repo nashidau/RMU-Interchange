@@ -29,7 +29,7 @@ local function warning(...)
   warningcount = warningcount + 1
   print("", colors("%{red}Warning"), ...)
   if validate.exitOnWarning then
-    print(colors("%{red} exitOnWarning is set... exiting"))
+    print(colors("%{red} exitOnWarning is set... exiting"));
     os.exit(1)
   end
   return false
@@ -392,6 +392,22 @@ function validate.validateculture(name, culture)
 
 end
 
+local asFormats = {
+   "^%s*As _(.*)_, except",
+   "^%s*As <em>(.*)</em>, except",
+   "%s*As _(.*)_, including the requirement",
+   "%s*As <em>(.*)</em>, including the requirement",
+   "%s*As _(.*)_, including increasing",
+   "%s*As <em>(.*)</em>, including increasing",
+}
+
+local asMultiFormat = {
+   "%s*As <em>(.*)</em> and <em>(.*)</em>",
+   "%s*As <em>(.*)</em>, <em>(.*)</em>, and <em>(.*)</em> simultaneously",
+}
+
+
+
 function validate.validatespelllist(name, list)
   local foundlevels = {}
   local spellnames = {}
@@ -415,6 +431,7 @@ function validate.validatespelllist(name, list)
       else
 	spellnames[spell.name] = true
       end
+
       if not spell.level then
 	warning("Spell missing level", spell.name, name)
       elseif type(spell.level) ~= "number" then
@@ -424,6 +441,7 @@ function validate.validatespelllist(name, list)
       else
 	foundlevels[spell.level] = true
       end
+
       if not spell.aoe then warning("Spell missing aoe", spell.name, name) end
       if not spell.duration then warning("Spell missing duration", spell.name, name) end
       if not spell.range then warning("Spell missing range", spell.name, name) end
@@ -436,31 +454,31 @@ function validate.validatespelllist(name, list)
 	  if spell.description:match("As any") then
 	    -- do nothing
 	  else
-	    local otherspell = spell.description:match("^%s*As _(.*)_, except")
-	    -- Try the formatted version
-	    if not otherspell then
-	      otherspell = spell.description:match("^%s*As <em>(.*)</em>, except")
+	    local otherspell = nil
+	    for _, fmt in ipairs(asFormats) do
+	      local m = spell.description:match(fmt)
+	      if m then
+		otherspell = m
+	      end
 	    end
 	    if not otherspell then
-	      -- Blood Arcana
-	      otherspell = spell.description:match("%s*As _(.*)_, including the requirement")
-	    end
-	    if not otherspell then
-	      -- Blood Arcana
-	      otherspell = spell.description:match("%s*As <em>(.*)</em>, including the requirement")
-	    end
-	    if not otherspell then
-	      -- Arcane Companion
-	      otherspell = spell.description:match("%s*As _(.*)_, including increasing")
-	    end
-	      if not otherspell then
-	      -- Arcane Companion
-	      otherspell = spell.description:match("%s*As <em>(.*)</em>, including increasing")
+	      for _, fmt in ipairs(asMultiFormat) do
+		local m,n,o,p = spell.description:match(fmt)
+		if m then
+		  otherspell = { m, n, o, p };
+		end
+	      end
 	    end
 
 	    if not otherspell then
-	      warning("Spell description 'as' not following format", spell.name, list.name or name)
 	      print(spell.description)
+	      warning("Spell description 'as' not following format", spell.name, list.name or name)
+	    elseif type(otherspell) == 'table' then
+	      for _, sn in ipairs(otherspell) do
+		if not spellnames[sn] then
+		  warning("Could not find referenced spell", sn, spell.name, name)
+		end
+	      end
 	    elseif not spellnames[otherspell] then
 	      warning("Could not find referenced spell", otherspell, spell.name, name)
 	    end
