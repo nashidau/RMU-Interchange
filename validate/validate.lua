@@ -407,7 +407,11 @@ local asMultiFormat = {
    "%s*As <em>(.*)</em>,%s+<em>(.*)</em>,%s+and%s+<em>(.*)</em>, except",
 }
 
-
+local spelllistSpellFields = {
+  level = "number", name = "string", aoe = "string", range = "string", type = "string",
+  duration = "string", description = "string", rrmod = "number", instant = "boolean",
+  note = "string",  -- notes are just for me
+}
 
 function validate.validatespelllist(name, list)
   local foundlevels = {}
@@ -425,6 +429,15 @@ function validate.validatespelllist(name, list)
     warning("Missing actual spells on the spelllist", name)
   else
     for _, spell in ipairs(list['data-spell']) do
+      for field, value in pairs(spell) do
+	if not spelllistSpellFields[field] then
+	  warning("Unknown spell list spell field", field, value, spell.name, name)
+	elseif type(value) ~= spelllistSpellFields[field] then
+	  warning("Unknown spell list field has wrong type", field, type(value), value,
+		spelllistSpellFields[field], spell.name, name)
+	end
+      end
+
       if not spell.name then
 	warning("Spell list has spell with no name", name)
       elseif spellnames[spell.name] then
