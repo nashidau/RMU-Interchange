@@ -419,7 +419,7 @@ function validate.validatespelllist(name, list)
   if not list.Subtype then warning("List missing Subtype", name) end
   -- If it's Arcane and NOT base it should have aspects
   if list.Realm == 'Arcane' and not list.ListType:find("Base") then
-    valid(list['data-aspects'], "Arcane, non-base need aspects")
+    valid(list['data-aspects'], "Arcane, non-base need aspects", name)
   end
   if not list['data-spell'] then
     warning("Missing actual spells on the spelllist", name)
