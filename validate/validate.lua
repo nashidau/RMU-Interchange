@@ -394,7 +394,7 @@ end
 
 local asFormats = {
    "^%s*As _(.*)_, except",
-   "^%s*As <em>(.*)</em>, except",
+   "^%s*As <em>([^<]*)</em>, except",
    "%s*As _(.*)_, including the requirement",
    "%s*As <em>(.*)</em>, including the requirement",
    "%s*As _(.*)_, including increasing",
@@ -403,7 +403,8 @@ local asFormats = {
 
 local asMultiFormat = {
    "%s*As <em>(.*)</em> and <em>(.*)</em>",
-   "%s*As <em>(.*)</em>, <em>(.*)</em>, and <em>(.*)</em> simultaneously",
+   "%s*As <em>(.*)</em>,%s+<em>(.*)</em>,%s+and%s+<em>(.*)</em> simultaneously",
+   "%s*As <em>(.*)</em>,%s+<em>(.*)</em>,%s+and%s+<em>(.*)</em>, except",
 }
 
 
