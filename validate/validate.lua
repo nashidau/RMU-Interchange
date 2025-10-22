@@ -393,20 +393,20 @@ function validate.validateculture(name, culture)
 end
 
 local asFormats = {
-   "^%s*As _(.*)_, except",
+   "^%s*As _([^<]*)_, except",
    "^%s*As <em>([^<]*)</em>, except",
    "^%s*As <em>([^<]*)</em>, plus",
-   "%s*As _(.*)_, including the requirement",
-   "%s*As <em>(.*)</em>, including the requirement",
-   "%s*As _(.*)_, including increasing",
-   "%s*As <em>(.*)</em>, including increasing",
-   "%s*As <em>(.*)</em>, and ",
+   "%s*As _([^<]*)_, including the requirement",
+   "%s*As <em>([^<]*)</em>, including the requirement",
+   "%s*As _([^<]*)_, including increasing",
+   "%s*As <em>([^<]*)</em>, including increasing",
+   "%s*As <em>([^<]*)</em>, and ",
 }
 
 local asMultiFormat = {
-   "%s*As <em>(.*)</em> and <em>(.*)</em>",
-   "%s*As <em>(.*)</em>,%s+<em>(.*)</em>,%s+and%s+<em>(.*)</em> simultaneously",
-   "%s*As <em>(.*)</em>,%s+<em>(.*)</em>,%s+and%s+<em>(.*)</em>, except",
+   "%s*As <em>([^<]*)</em> and <em>([^<]*)</em>",
+   "%s*As <em>([^<]*)</em>,%s+<em>(.*)</em>,%s+and%s+<em>(.*)</em> simultaneously",
+   "%s*As <em>([^<]*)</em>,%s+<em>([^<]*)</em>,%s+and%s+<em>(.*)</em>, except",
    -- Storlore (level 50)
    "As _Horary True_ and _Greater Auspex III_ regarding one overall endeavor,"
 
@@ -416,7 +416,7 @@ local spelllistSpellFields = {
   level = "number", name = "string", aoe = "string", range = "string", type = "string",
   duration = "string", description = "string", rrmod = "number", instant = "boolean",
   nopp = "boolean",
-  note = "string",  -- notes are just for me
+  note = "string",  fixme = "string" -- notes are just for me
 }
 
 function validate.validatespelllist(name, list)
@@ -898,6 +898,7 @@ function validate.sanitisename(name)
 end
 
 validatesplittest()
+
 
 return validate
 
