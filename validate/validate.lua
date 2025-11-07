@@ -449,6 +449,9 @@ function validate.validatespelllist(name, list)
       elseif spellnames[spell.name] then
 	warning("Duplicate spell name", spell.name, spell.level, name)
       else
+	if spell.name:match("%*") then
+	  warning("Spell has a * in it", spell.name, name)
+	end
 	spellnames[spell.name] = true
       end
 
