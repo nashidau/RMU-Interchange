@@ -412,6 +412,13 @@ local asMultiFormat = {
 
 }
 
+local spelltypes = {
+    F = true, E = true, U = true, I = true,
+    Us = true,
+    Fm = true, Im = true,
+    Ed = true, Eb = true,
+  }
+
 local spelllistSpellFields = {
   level = "number", name = "string", aoe = "string", range = "string", type = "string",
   duration = "string", description = "string", rrmod = "number", instant = "boolean",
@@ -469,7 +476,13 @@ function validate.validatespelllist(name, list)
       if not spell.duration then warning("Spell missing duration", spell.name, name) end
       if not spell.range then warning("Spell missing range", spell.name, name) end
       -- FIXME: Validate type
-      if not spell.type then warning("Spell missing type", spell.name, name) end
+      if not spell.type then
+	warning("Spell missing type", spell.name, name)
+      else
+	if not spelltypes[spell.type] then
+	  warning("Invalid spell type", spell.type, spell.name)
+	end
+      end
       if not spell.description  then warning("Spell missing description", spell.name, name) end
 
       if spell.description then
