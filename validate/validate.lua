@@ -890,6 +890,84 @@ function validate.parseATDB(str, creature, movelist, skillslist)
   return at, db, defenses;
 end
 
+-- Returns true is the second is higher than the first
+local function higherdmg(first, second)
+  local fdmg, fcrit = first:match("(%d+)([A-Z][A-Z])")
+  if not fdmg then
+    fdmg = first:match("(%d+)")
+  end
+
+  local sdmg, scrit = second:match("(%d+)([A-Z][A-Z])")
+  if not sdmg then
+    sdmg = second:match("(%d+)")
+  end
+  fdmg = tonumber(fdmg)
+  sdmg = tonumber(sdmg)
+  if sdmg > fdmg then
+    return true
+  end
+
+  -- We are done
+  if not scrit and not fcrit then
+    return false
+  end
+  
+  -- Second had a crit, but not the first
+  if scrit and not fcrit then
+    return true
+  end
+
+  -- FIXME Comapre crits
+
+  return false
+end
+
+function validate.attacktable(table, name)
+  valid(table.sysname, "Attack table needs a sysname", name)
+  valid(table.weapon, "Attack table needs a Weapon", name)
+  valid(table.max, "Attack table needs a max", name)
+  valid(table.min, "Attack table needs a min", name)
+  if not table['data-attack'] then
+    warning("Attack table needs data-attack period", name)
+    return
+  end
+
+  if not table.max or not table.min then
+    warning("Unable to validate attack table", name)
+    return
+  end
+
+  local max = table.max
+  local lastdmg = {
+    AT1 = "999EK", AT2 = "999EK", AT3 = "999EK", AT4 = "999EK", AT5 = "999EK",
+    AT6 = "999EK", AT7 = "999EK", AT8 = "999EK", AT9 = "999EK", AT10 = "999EK",
+  }
+
+  -- rows should be in the range of highest to lowest from max to min. 
+  -- Each should be 3 rows
+  for _, row in ipairs(table['data-attack']) do
+    local range = string.format("%d-%d", max - 2, max)
+    max = max - 3
+    if not row.range then
+      warning("Attaack table row range mising for", range, name)
+    elseif row.range ~= range then
+      warning("Attaack table row range unexpected for", row.range, range, name)
+    end
+
+    -- Check all 10 ATs
+    for i = 1, 10 do
+      local at = string.format("AT%d", i)
+      if not row[at] then
+	warning("Row missing AT", row.range, at, name)
+      elseif higherdmg(lastdmg[at], row[at]) then
+	warning("Higher damage for at", at, range, row[at], lastdmg[at])
+      end
+      lastdmg[at] = row[at]
+    end
+  end
+
+end
+
 
 
 
