@@ -414,7 +414,8 @@ local asMultiFormat = {
 
 local spelltypes = {
     F = true, E = true, U = true, I = true,
-    Us = true,
+    -- Cure mind disease is Um.  Go figure
+    Us = true, Um = true,
     Fm = true, Im = true,
     Ed = true, Eb = true,
   }
@@ -479,7 +480,8 @@ function validate.validatespelllist(name, list)
       if not spell.type then
 	warning("Spell missing type", spell.name, name)
       else
-	if not spelltypes[spell.type] then
+	-- We allow "varies" for some Arcane list
+	if not spelltypes[spell.type] and spell.type ~= "Varies" then
 	  warning("Invalid spell type", spell.type, spell.name)
 	end
       end

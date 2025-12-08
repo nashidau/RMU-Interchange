@@ -1,0 +1,108 @@
+--
+-- Validation for Criticals
+--
+local critvalues = {
+{ location = "Head", roll = "1", A =1, B =3, C =4, D =6, E =7 },
+{ location = "Chest", roll = "2 - 3", A =2, B =4, C =6, D =8, E =10 },
+{ location = "Abdomen", roll = "4 - 5", A =3, B =5, C =8, D =10, E =13 },
+{ location = "Leg", roll = "6 - 10", A =5, B =8, C =12, D =15, E =19 },
+{ location = "Arm", roll = "11 - 15", A =6, B =11, C =16, D =20, E =25 },
+{ location = "Head", roll = "16 - 20", A =8, B =14, C =19, D =25, E =30 },
+{ location = "Chest", roll = "21 - 25", A =11, B =17, C =23, D =30, E =36 },
+{ location = "Abdomen", roll = "26 - 35", A =14, B =22, C =30, D =37, E =45 },
+{ location = "Leg", roll = "36 - 45", A =18, B =27, C =36, D =45, E =54 },
+{ location = "Arm", roll = "46 - 55", A =22, B =33, C =44, D =55, E =66 },
+{ location = "Arm", roll = "56 - 65", A =29, B =42, C =54, D =67, E =80 },
+{ location = "Abdomen", roll = "66", A =74, B =105, C =136, D =167, E =197 },
+{ location = "Leg", roll = "67 - 75", A =37, B =51, C =66, D =80, E =95 },
+{ location = "Chest", roll = "76 - 80", A =44, B =61, C =77, D =93, E =110 },
+{ location = "Head", roll = "81 - 85", A =52, B =70, C =88, D =106, E =124 },
+{ location = "Arm", roll = "86 - 90", A =67, B =89, C =110, D =132, E =154 },
+{ location = "Leg", roll = "91 - 95", A =83, B =108, C =133, D =158, E =183 },
+{ location = "Abdomen", roll = "96 - 97", A =99, B =128, C =156, D =184, E =212 },
+{ location = "Chest", roll = "98 - 99", A =124, B =157, C =190, D =223, E =256 },
+{ location = "Head", roll = "100", A =150, B =188, C =225, D =263, E =300 },
+}
+
+--[[
+Critical Effects				Guidelines
+Effect	Points	Description		Enter Prose in Column N.
+Hits	1	+ Hits		Effects listed on final crit table are given in Column O
+Bleed	5	Hits/rnd		Effects not listed on final table given in Column P. These should be described in prose
+Penalty	2	for every -1		Effects intended to spark prose ideas, but can be edited to better match prose instead using Columns Q - AB
+Grapple	3	for every 5%		"Special" effects come in 3 increments, 10 DP, 25 DP, and 50 DP.  They could be any conceivable effect and are described in prose
+Fatigue	5	for every -10		Slow Death means a non immediate death or incapacitation
+Stun[-25]	5			Death means immediate death
+Stun[-50]	15			Nasty Death is immediate death in some gruesome or particularly final fashion
+Stun[-75]	25			The points available are maximum points, and need not all be spent in special cirumstances (see Holy and Subdual crits)
+Prone	5	knocked down		Note the way penalties are entered (1 for each -1, in 5 increments) different then Fatigue (1 for each -10) and Grapple (1 for each 3)
+Stagger/KB	5	Incl stagger		
+Breakage	2	Breakage check		
+Breakage-25	4	Breakage @ -25		Prone is just knocked down, it should often come with Stagger as well.
+Breakage-50	6	Breakage @ -50		Stagger = 1 is just Stagger, Stagger > 1 is Stagger plus 5' of knockback per additional point
+Breakage-75	8	Breakage @ -75		
+Breakage-100	10	Breakage @ -100		
+Special	10	e.g., drop something		
+Special 25	25	e.g., additional crit		
+Special 50	50			
+Slow Death	150	Must spend equal # of pts on effects		
+Death	200			
+Nasty Death	250			
+--]]
+
+if not warning then
+  warning = print
+end
+
+local critvalidate = {}
+
+local points = {
+  H = 1,
+  B = 5,
+  P = 2,
+  G = 3,
+  F = 5,
+  Q = 5,
+  W = 15,
+  E = 25,
+};
+critvalidate.checkpoints = function(target, crit)
+  local total = 0
+  for k,v in pairs(points) do
+    if crit[k] then
+      total = crit[k] * v
+    end
+  end
+  if total ~= target then
+    warning("Wrong points", target, total)
+    return false
+  end
+  return true
+end
+
+-- Assumes the table is in order.
+critvalidate.validate = function(crittable)
+  print("Validate")
+  warning("Pants")
+  -- Loop over our table, then compare
+  for i,ref in ipairs(critvalues) do
+    print(ref.roll, ref.location)
+    local crit = crittable[i]
+    if not crit then
+      warning("Missing rows in crit table")
+      return
+    end
+    if crit.location ~= ref.location then
+      warning("Location invalid", crit.location. ref.location. ref.roll)
+    end
+    for _, code in ipairs{A,B,C,D,E} do
+      local rv = checkpoints(ref[code], critvalues[code])
+      if rv == false then
+	warning("Failed to validate", crit.roll. code)
+      end
+    end
+  end
+end
+
+return critvalidate;
+-- vim: set sw=2 sts=2 :
