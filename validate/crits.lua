@@ -9,9 +9,9 @@ local critvalues = {
 { location = "Arm", roll = "11 - 15", A =6, B =11, C =16, D =20, E =25 },
 { location = "Head", roll = "16 - 20", A =8, B =14, C =19, D =25, E =30 },
 { location = "Chest", roll = "21 - 25", A =11, B =17, C =23, D =30, E =36 },
---[[
 { location = "Abdomen", roll = "26 - 35", A =14, B =22, C =30, D =37, E =45 },
 { location = "Leg", roll = "36 - 45", A =18, B =27, C =36, D =45, E =54 },
+--[[
 { location = "Arm", roll = "46 - 55", A =22, B =33, C =44, D =55, E =66 },
 { location = "Arm", roll = "56 - 65", A =29, B =42, C =54, D =67, E =80 },
 { location = "Abdomen", roll = "66", A =74, B =105, C =136, D =167, E =197 },
