@@ -3,13 +3,13 @@
 --
 local critvalues = {
 { location = "Head", roll = "1", A =1, B =3, C =4, D =6, E =7 },
---[[
 { location = "Chest", roll = "2 - 3", A =2, B =4, C =6, D =8, E =10 },
 { location = "Abdomen", roll = "4 - 5", A =3, B =5, C =8, D =10, E =13 },
 { location = "Leg", roll = "6 - 10", A =5, B =8, C =12, D =15, E =19 },
 { location = "Arm", roll = "11 - 15", A =6, B =11, C =16, D =20, E =25 },
 { location = "Head", roll = "16 - 20", A =8, B =14, C =19, D =25, E =30 },
 { location = "Chest", roll = "21 - 25", A =11, B =17, C =23, D =30, E =36 },
+--[[
 { location = "Abdomen", roll = "26 - 35", A =14, B =22, C =30, D =37, E =45 },
 { location = "Leg", roll = "36 - 45", A =18, B =27, C =36, D =45, E =54 },
 { location = "Arm", roll = "46 - 55", A =22, B =33, C =44, D =55, E =66 },
@@ -58,26 +58,46 @@ end
 local critvalidate = {}
 
 local points = {
-  H = 1,
-  B = 5,
-  P = 2,
-  G = 3,
-  F = 5,
-  Q = 5,
-  W = 15,
-  E = 25,
+  H = 1, -- hits
+  B = 5, -- bleed-
+  P = 2, -- penalty
+  G = 3, -- grapple per 5
+  F = 0.5, -- Fatigue (increments of 10 basically)
+  Q = 5, -- Stun 25
+  W = 15, -- Stun 50
+  E = 25, -- stun 75
+  Prone = 5,
+  Stag = 5, -- 1 stagger is
+  K = 10, -- each addidition 5 is +1
+  Brk = 2, -- Breakges
+  Brk25 = 4,
+  Brk50 = 6,
+  Brk75 = 8,
+  Brk100 = 10,
+  D = 100, -- Slow death
+  DD = 200, -- Death
+  DDD = 250, -- Nasty/Spectacular death
   -- Every PP is 0.5 points back
   PP=-0.5,
 };
 local function validatecritpoints(target, crit, table, range, type)
-  local total = 0
   if not crit then
     print("Failed to find crit")
     return false
   end
-  for k,v in pairs(points) do
-    if crit[k] then
-      total = total + crit[k] * v
+  local total = 0
+  for k,v in pairs(crit) do
+    if k == 'K' then
+      total = total + crit.K * 5 + 5
+    elseif k == 'G' then
+      local increments = crit.G / 5
+      total = total + increments * 3
+    elseif k ~= 'description' then
+      if points[k] then
+	total = total + crit[k] * points[k]
+      else
+	warning("Unknown code", k, table, range, type)
+      end
     end
   end
   if total ~= target then
@@ -89,8 +109,7 @@ end
 
 -- Assumes the table is in order.
 critvalidate.validate = function(tablename, crittable)
-  print("Validate")
-  warning("Pants")
+  print("Validate", tablename)
   -- Loop over our table, then compare
   for i,ref in ipairs(critvalues) do
     local crit = crittable[i]
@@ -102,15 +121,25 @@ critvalidate.validate = function(tablename, crittable)
       warning("Location invalid", tablename, crit.location, ref.location, ref.roll)
     end
     if not crit.roll ~= ref.roll then
-      warning("Crit Roll", tablename, crit.location, ref.location, ref.roll)
+      warning("Crit Roll not the same", crit.roll, ref.roll, tablename, crit.location, ref.location)
+      warning(string.format("<%s><%s>", crit.roll, ref.roll))
     end
-   for _, code in ipairs{"A","B","C","D","E"} do
-     local subcrit = crit[code] 
-     if not subcrit.description then
-       warning("Description missing", tablename, code, crit.location, ref.location, ref.roll)
-     end
-     validatecritpoints(ref[code], subcrit, tablename, ref.location, code)
-   end
+    for _, code in ipairs{"A","B","C","D","E"} do
+      local subcrit = crit[code]
+      if not subcrit.description then
+	warning("Description missing", tablename, code, crit.location, ref.location, ref.roll)
+      end
+      if #subcrit.description < 1 then
+	warning("Description empty", tablename, code, crit.location, ref.location, ref.roll)
+      elseif not subcrit.description:match("%.$") then
+	warning("Description should end with .", tablename, code, crit.location,
+	    ref.location, ref.roll, subcrit.description)
+      end
+      validatecritpoints(ref[code], subcrit, tablename, ref.location, code)
+      if subcrit.D and subcrit.DD or subcrit.D and subcrit.DDD or subcrit.DD and subcrit.DDD then
+	warning("Only one death please", tablename, code, crit.location, ref.location, ref.roll)
+      end
+    end
   end
 end
 
