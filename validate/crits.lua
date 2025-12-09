@@ -3,6 +3,7 @@
 --
 local critvalues = {
 { location = "Head", roll = "1", A =1, B =3, C =4, D =6, E =7 },
+--[[
 { location = "Chest", roll = "2 - 3", A =2, B =4, C =6, D =8, E =10 },
 { location = "Abdomen", roll = "4 - 5", A =3, B =5, C =8, D =10, E =13 },
 { location = "Leg", roll = "6 - 10", A =5, B =8, C =12, D =15, E =19 },
@@ -21,7 +22,7 @@ local critvalues = {
 { location = "Leg", roll = "91 - 95", A =83, B =108, C =133, D =158, E =183 },
 { location = "Abdomen", roll = "96 - 97", A =99, B =128, C =156, D =184, E =212 },
 { location = "Chest", roll = "98 - 99", A =124, B =157, C =190, D =223, E =256 },
-{ location = "Head", roll = "100", A =150, B =188, C =225, D =263, E =300 },
+{ location = "Head", roll = "100", A =150, B =188, C =225, D =263, E =300 },--]]
 }
 
 --[[
@@ -65,42 +66,51 @@ local points = {
   Q = 5,
   W = 15,
   E = 25,
+  -- Every PP is 0.5 points back
+  PP=-0.5,
 };
-critvalidate.checkpoints = function(target, crit)
+local function validatecritpoints(target, crit, table, range, type)
   local total = 0
+  if not crit then
+    print("Failed to find crit")
+    return false
+  end
   for k,v in pairs(points) do
     if crit[k] then
-      total = crit[k] * v
+      total = total + crit[k] * v
     end
   end
   if total ~= target then
-    warning("Wrong points", target, total)
+    warning("Wrong points (want, got)", target, total, table, range, type)
     return false
   end
   return true
 end
 
 -- Assumes the table is in order.
-critvalidate.validate = function(crittable)
+critvalidate.validate = function(tablename, crittable)
   print("Validate")
   warning("Pants")
   -- Loop over our table, then compare
   for i,ref in ipairs(critvalues) do
-    print(ref.roll, ref.location)
     local crit = crittable[i]
     if not crit then
-      warning("Missing rows in crit table")
+      warning("Missing rows in crit table", tablename, ref.roll, ref.location)
       return
     end
     if crit.location ~= ref.location then
-      warning("Location invalid", crit.location. ref.location. ref.roll)
+      warning("Location invalid", tablename, crit.location, ref.location, ref.roll)
     end
-    for _, code in ipairs{A,B,C,D,E} do
-      local rv = checkpoints(ref[code], critvalues[code])
-      if rv == false then
-	warning("Failed to validate", crit.roll. code)
-      end
+    if not crit.roll ~= ref.roll then
+      warning("Crit Roll", tablename, crit.location, ref.location, ref.roll)
     end
+   for _, code in ipairs{"A","B","C","D","E"} do
+     local subcrit = crit[code] 
+     if not subcrit.description then
+       warning("Description missing", tablename, code, crit.location, ref.location, ref.roll)
+     end
+     validatecritpoints(ref[code], subcrit, tablename, ref.location, code)
+   end
   end
 end
 
