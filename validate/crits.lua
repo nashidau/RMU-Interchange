@@ -11,7 +11,6 @@ local critvalues = {
 { location = "Chest", roll = "21 - 25", A =11, B =17, C =23, D =30, E =36 },
 { location = "Abdomen", roll = "26 - 35", A =14, B =22, C =30, D =37, E =45 },
 { location = "Leg", roll = "36 - 45", A =18, B =27, C =36, D =45, E =54 },
---[[
 { location = "Arm", roll = "46 - 55", A =22, B =33, C =44, D =55, E =66 },
 { location = "Arm", roll = "56 - 65", A =29, B =42, C =54, D =67, E =80 },
 { location = "Abdomen", roll = "66", A =74, B =105, C =136, D =167, E =197 },
@@ -60,24 +59,27 @@ local critvalidate = {}
 local points = {
   H = 1, -- hits
   B = 5, -- bleed-
-  P = 2, -- penalty
-  G = 3, -- grapple per 5
+  P =2, -- penalty
+  G = 3, -- grapple per 5 (handled specially)0
   F = 0.5, -- Fatigue (increments of 10 basically)
   Q = 5, -- Stun 25
   W = 15, -- Stun 50
   E = 25, -- stun 75
   Prone = 5,
   Stag = 5, -- 1 stagger is
-  K = 10, -- each addidition 5 is +1
+  K = 5, -- each addidition 5 is +1
   Brk = 2, -- Breakges
   Brk25 = 4,
   Brk50 = 6,
   Brk75 = 8,
   Brk100 = 10,
+  Special10 = 10, -- drop something
+  Special25 = 25, -- additional crit
+  Special50 = 50,
   D = 100, -- Slow death
   DD = 200, -- Death
   DDD = 250, -- Nasty/Spectacular death
-  -- Every PP is 0.5 points back
+  -- Every PP gained is 0.5 points back
   PP=-0.5,
 };
 local function validatecritpoints(target, crit, table, range, type)
@@ -87,11 +89,18 @@ local function validatecritpoints(target, crit, table, range, type)
   end
   local total = 0
   for k,v in pairs(crit) do
-    if k == 'K' then
+    if k == 'K disabled' then
       total = total + crit.K * 5 + 5
     elseif k == 'G' then
       local increments = crit.G / 5
       total = total + increments * 3
+    elseif k == 'D' then
+      if points[k] < 95 then warning("Death too easy", target, range, type) end
+
+    elseif k == 'DD' then
+      if points[k] < 195 then warning("Death too easy", target, range, type) end
+    elseif k == 'DDD' then
+      if points[k] < 245 then warning("Death too easy", target, range, type) end
     elseif k ~= 'description' then
       if points[k] then
 	total = total + crit[k] * points[k]
@@ -100,7 +109,10 @@ local function validatecritpoints(target, crit, table, range, type)
       end
     end
   end
-  if total ~= target then
+  if total == 0 then
+    warning("No points", target, total, table, range, type)
+    return false
+  elseif total ~= target then
     warning("Wrong points (want, got)", target, total, table, range, type)
     return false
   end
@@ -120,9 +132,8 @@ critvalidate.validate = function(tablename, crittable)
     if crit.location ~= ref.location then
       warning("Location invalid", tablename, crit.location, ref.location, ref.roll)
     end
-    if not crit.roll ~= ref.roll then
+    if crit.roll ~= ref.roll then
       warning("Crit Roll not the same", crit.roll, ref.roll, tablename, crit.location, ref.location)
-      warning(string.format("<%s><%s>", crit.roll, ref.roll))
     end
     for _, code in ipairs{"A","B","C","D","E"} do
       local subcrit = crit[code]
@@ -131,7 +142,7 @@ critvalidate.validate = function(tablename, crittable)
       end
       if #subcrit.description < 1 then
 	warning("Description empty", tablename, code, crit.location, ref.location, ref.roll)
-      elseif not subcrit.description:match("%.$") then
+      elseif not subcrit.description:match("[!.?]$") then
 	warning("Description should end with .", tablename, code, crit.location,
 	    ref.location, ref.roll, subcrit.description)
       end
