@@ -474,7 +474,11 @@ function validate.validatespelllist(name, list)
       end
 
       if not spell.aoe then warning("Spell missing aoe", spell.name, name) end
-      if not spell.duration then warning("Spell missing duration", spell.name, name) end
+      if not spell.duration then
+	warning("Spell missing duration", spell.name, name)
+      elseif spell.duration:match("d\\d") then
+	warning("Spell duration has a 'd'",spell.name, spell.duration, name)
+      end
       if not spell.range then warning("Spell missing range", spell.name, name) end
       -- FIXME: Validate type
       if not spell.type then

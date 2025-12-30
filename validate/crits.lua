@@ -59,7 +59,7 @@ local critvalidate = {}
 local points = {
   H = 1, -- hits
   B = 5, -- bleed-
-  P =2, -- penalty
+  P = 2, -- penalty
   G = 3, -- grapple per 5 (handled specially)0
   F = 0.5, -- Fatigue (increments of 10 basically)
   Q = 5, -- Stun 25
@@ -88,7 +88,7 @@ local function validatecritpoints(target, crit, table, range, type)
     return false
   end
   local total = 0
-  for k,v in pairs(crit) do
+  for k,_ in pairs(crit) do
     if k == 'K disabled' then
       total = total + crit.K * 5 + 5
     elseif k == 'G' then
@@ -121,7 +121,6 @@ end
 
 -- Assumes the table is in order.
 critvalidate.validate = function(tablename, crittable)
-  print("Validate", tablename)
   -- Loop over our table, then compare
   for i,ref in ipairs(critvalues) do
     local crit = crittable[i]
@@ -152,6 +151,52 @@ critvalidate.validate = function(tablename, crittable)
       end
     end
   end
+end
+
+-- Flatterns it to my old stupid crit format.
+critvalidate.flatten = function(tablename, letter, crittable, sysname, book)
+  local out = {}
+  out.Critical = tablename
+  out.lettercode = letter
+  out.book = book
+  out.sysname = sysname
+
+  local critdata = {}
+  out['data-critical'] = critdata
+
+  for _, row in ipairs(crittable) do
+    local outrow = {}
+    outrow.row = row.roll
+    outrow.location = row.location
+    table.insert(critdata, outrow)
+    for _, sev in ipairs{"A", "B", "C", "D", "E"} do
+      local effects = {}
+      for k,v in pairs(row[sev]) do
+	outrow[sev .. "-" .. k] = v
+	if k == "D" then table.insert(effects, string.format("Death"))
+	elseif k == "H" then table.insert(effects, string.format("+%d Hits", v))
+	elseif k == "B" then table.insert(effects, string.format("%d Bleed", v))
+	elseif k == "P" then table.insert(effects, string.format("-%d", v))
+	elseif k == "G" then table.insert(effects, string.format("Grap %d%%", v))
+	elseif k == "F" then table.insert(effects, string.format("Ftg %d", v))
+	elseif k == "Q" then table.insert(effects, string.format("Stun25 %d", v))
+	elseif k == "W" then table.insert(effects, string.format("Stun50 %d", v))
+	elseif k == "E" then table.insert(effects, string.format("Stun75 %d", v))
+	elseif k == "Prone" then table.insert(effects, string.format("Prone"))
+	elseif k == "Stag" then table.insert(effects, string.format("Staggered"))
+	elseif k == "K" then table.insert(effects, string.format("Knockback %d'", v))
+	elseif k == "Brk" then table.insert(effects, string.format("Brk"))
+	elseif k == "Brk25" then table.insert(effects, string.format("Brk(-25)"))
+	elseif k == "Brk50" then table.insert(effects, string.format("Brk(-50)"))
+	elseif k == "Brk75" then table.insert(effects, string.format("Brk(-75)"))
+	elseif k == "Brk100" then table.insert(effects, string.format("Brk(-100)"))
+	elseif k == "PP" then table.insert(effects, string.format("%d PP", v))
+	end
+      end
+      outrow[sev .. "-effect"] = table.concat(effects, ", ");
+    end
+  end
+  return out;
 end
 
 return critvalidate;
