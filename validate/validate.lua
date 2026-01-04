@@ -418,6 +418,7 @@ local spelltypes = {
     Us = true, Um = true,
     Fm = true, Im = true,
     Ed = true, Eb = true,
+    varies = true, -- Arcane Temple
   }
 
 local spelllistSpellFields = {

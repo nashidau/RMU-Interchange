@@ -145,7 +145,7 @@ critvalidate.validate = function(tablename, crittable)
 	warning("Description should end with .", tablename, code, crit.location,
 	    ref.location, ref.roll, subcrit.description)
       end
-      validatecritpoints(ref[code], subcrit, tablename, ref.location, code)
+      validatecritpoints(ref[code], subcrit, tablename, ref.roll, code)
       if subcrit.D and subcrit.DD or subcrit.D and subcrit.DDD or subcrit.DD and subcrit.DDD then
 	warning("Only one death please", tablename, code, crit.location, ref.location, ref.roll)
       end
