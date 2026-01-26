@@ -406,6 +406,7 @@ local asFormats = {
 local asMultiFormat = {
    "%s*As <em>([^<]*)</em> and <em>([^<]*)</em>",
    "%s*As <em>([^<]*)</em>,%s+<em>(.*)</em>,%s+and%s+<em>(.*)</em> simultaneously",
+   "%s*As <em>([^<]*)</em>,%s+<em>(.*)</em>,%s+<em>(.*)</em>,%s+and%s+<em>(.*)</em> simultaneously",
    "%s*As <em>([^<]*)</em>,%s+<em>([^<]*)</em>,%s+and%s+<em>(.*)</em>, except",
    -- Storlore (level 50)
    "As _Horary True_ and _Greater Auspex III_ regarding one overall endeavor,"
