@@ -38,6 +38,9 @@ validate.warning = warning
 validate.printwarnings = function ()
   print(warningcount, "Warnings")
 end
+validate.getwarningcount = function ()
+  return warningcount
+end
 
 local function valid(test, ...)
   if not test then
