@@ -642,6 +642,23 @@ function validate.validateprofession(name, prof)
       aptitudespent  = aptitudespent + (apcost - maxapcost) * 3;
       spent = spent + apcost * 3;
     end
+
+    -- We allow professions (semis) to spend a single aptitude to buy down
+    --  Base.  So if Base is cheaper then open, get that aptitude count
+    do
+      local basecost = getAptitudeCost(prof["data-Spellcasting"].Base);
+      local opencost = getAptitudeCost(prof["data-Spellcasting"].Open);
+      if basecost > opencost then
+	table.insert(aptitudes, string.format("Cheaper base/open: %d/%d %s vs %s",
+	    basecost, opencost, prof["data-Spellcasting"].Base,
+	    prof["data-Spellcasting"].Open));
+	aptitudespent = aptitudespent + (basecost - opencost)
+	spent = spent + (basecost - opencost)
+      elseif opencost < basecost then
+	warning("Open should be more than base")
+      end
+    end
+
     -- Use 2 to capture the Fighters over purchase
     do
       local apcost = getAptitudeCost(prof["data-CombatTraining"]["Combat Training 2"])
