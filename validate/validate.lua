@@ -410,6 +410,7 @@ local asMultiFormat = {
    "%s*As <em>([^<]*)</em> and <em>([^<]*)</em>",
    "%s*As <em>([^<]*)</em> or <em>([^<]*)</em>",
    "%s*As <em>([^<]*)</em>,%s+<em>(.*)</em>,%s+and%s+<em>(.*)</em> simultaneously",
+   "%s*As <em>([^<]*)</em>,%s+and%s+<em>(.*)</em> simultaneously",
    "%s*As <em>([^<]*)</em>,%s+<em>(.*)</em>,%s+<em>(.*)</em>,%s+and%s+<em>(.*)</em> simultaneously",
    "%s*As <em>([^<]*)</em>,%s+<em>([^<]*)</em>,%s+and%s+<em>(.*)</em>, except",
    -- Storlore (level 50)
@@ -433,9 +434,10 @@ local spelllistSpellFields = {
   note = "string",  fixme = "string" -- notes are just for me
 }
 
-function validate.validatespelllist(name, list)
+function validate.validatespelllist(name, list, options)
   local foundlevels = {}
   local spellnames = {}
+  options = options or {}
 
   if not list.ListType then warning("List missing ListType", name) end
   if not list.Realm then warning("List missing Realm", name) end
@@ -539,15 +541,16 @@ function validate.validatespelllist(name, list)
     end
   end
 
-
-  for i = 1,20 do
-    if not foundlevels[i] then warning("Spell missing at level", i, name) end
+  if not options.allowmissing then
+    for i = 1,20 do
+      if not foundlevels[i] then warning("Spell missing at level", i, name) end
+    end
+    if not foundlevels[25] then warning("Spell missing at level", 25, name) end
+    if not foundlevels[30] then warning("Spell missing at level", 30, name) end
+    if not foundlevels[35] then warning("Spell missing at level", 35, name) end
+    if not foundlevels[40] then warning("Spell missing at level", 40, name) end
+    if not foundlevels[50] then warning("Spell missing at level", 50, name) end
   end
-  if not foundlevels[25] then warning("Spell missing at level", 25, name) end
-  if not foundlevels[30] then warning("Spell missing at level", 30, name) end
-  if not foundlevels[35] then warning("Spell missing at level", 35, name) end
-  if not foundlevels[40] then warning("Spell missing at level", 40, name) end
-  if not foundlevels[50] then warning("Spell missing at level", 50, name) end
 end
 
 local costs = {
