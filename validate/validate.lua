@@ -409,6 +409,7 @@ local asFormats = {
 local asMultiFormat = {
    "%s*As <em>([^<]*)</em> and <em>([^<]*)</em>",
    "%s*As <em>([^<]*)</em> or <em>([^<]*)</em>",
+   "%s*As <em>([^<]*)</em>, <em>([^<]*)</em>, or <em>([^<]*)</em>",
    "%s*As <em>([^<]*)</em>,%s+<em>(.*)</em>,%s+and%s+<em>(.*)</em> simultaneously",
    "%s*As <em>([^<]*)</em>,%s+and%s+<em>(.*)</em> simultaneously",
    "%s*As <em>([^<]*)</em>,%s+<em>(.*)</em>,%s+<em>(.*)</em>,%s+and%s+<em>(.*)</em> simultaneously",
