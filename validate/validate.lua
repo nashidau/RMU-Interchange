@@ -768,7 +768,7 @@ function validate.validatetalent(name, talent)
 end
 
 
-local tpreqfields = { alternatives = true, skill = true, category = true, specialisation = true, display = true, ranks = true }
+local tpreqfields = { alternatives = true, skill = true,  notskill = true, category = true, specialisation = true, display = true, ranks = true }
 local tpfields = { name = true, content = true, requires = true, grants = true,
       talentprereq = true, bonus = true }
 
