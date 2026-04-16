@@ -768,7 +768,7 @@ function validate.validatetalent(name, talent)
 end
 
 
-local tpreqfields = { skill = true, category = true, specialisation = true, display = true, ranks = true }
+local tpreqfields = { alternatives = true, skill = true, category = true, specialisation = true, display = true, ranks = true }
 local tpfields = { name = true, content = true, requires = true, grants = true,
       talentprereq = true, bonus = true }
 
@@ -790,12 +790,21 @@ function validate.validatetp(name, tp)
       for field, _ in pairs(req) do
 	valid(tpreqfields[field], "Invalid field in TP requires", field, name)
       end
-
-      valid(req.display, "display not set", name)
-      valid(req.skill or req.category, "Skill not set", name)
+      
       valid(req.ranks, "Missing ranks", name)
       if req.ranks then
 	ranks = ranks + req.ranks
+      end
+      if req.alternatives then
+	for _, alt in ipairs(req.alternatives) do
+	  for field, _ in pairs(alt) do
+	    valid(tpreqfields[field], "Invalid field in TP requires altenrative", field, name)
+	  end
+	  valid(alt.skill or alt.category, "Skill not set in alternative", name)
+	end
+      else -- no alts
+	valid(req.display, "display not set", name)
+	valid(req.skill or req.category, "Skill not set", name)
       end
     end
     valid(ranks == 8, "Required Ranks should be 8", ranks, name)
