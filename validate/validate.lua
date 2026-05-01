@@ -715,13 +715,13 @@ function validate.validateprofession(name, prof)
   assert(getAptitudeCost(prof["data-Spellcasting"].Closed))
   assert(getAptitudeCost(prof["data-Spellcasting"].Arcane))
   assert(getAptitudeCost(prof["data-Spellcasting"].Restricted))
-  assert(getAptitudeCost(prof["data-Spellcasting"]['Magic Ritual']))
+  assert(getAptitudeCost(prof["data-Spellcasting"]['Magical Ritual']))
   assert(getAptitudeCost(prof["data-Spellcasting"].Base) >= getAptitudeCost("7/10"))
   assert(getAptitudeCost(prof["data-Spellcasting"].Open) >= getAptitudeCost("9/12"))
   assert(getAptitudeCost(prof["data-Spellcasting"].Closed) >= getAptitudeCost("15/20"))
   assert(getAptitudeCost(prof["data-Spellcasting"].Arcane) >= getAptitudeCost("15/20"))
   assert(getAptitudeCost(prof["data-Spellcasting"].Restricted) >= getAptitudeCost("15/20"))
-  assert(getAptitudeCost(prof["data-Spellcasting"]['Magic Ritual']) >= getAptitudeCost("9/12"))
+  assert(getAptitudeCost(prof["data-Spellcasting"]['Magical Ritual']) >= getAptitudeCost("9/12"))
 
   local knacks = #prof['data-knacks'];
   if knacks ~= 15 then
