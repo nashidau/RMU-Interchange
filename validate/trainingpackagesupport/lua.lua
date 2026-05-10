@@ -42,7 +42,6 @@ function tpsupport.Environmental(n) return Fixup{ display = "Environmental", ran
 function tpsupport.Fortitude(n) return Fixup{ display = "Fortitude", ranks=n, skill="fortitude" } end
 function tpsupport.Gymnastic(n) return Fixup{ display = "Gymnastic", ranks=n, category="gymnastic" } end
 function tpsupport.Grace(n) return Fixup{ display = "Grace", ranks=n, skill="grace" } end
-function tpsupport.Healing(n) return Fixup{ display = "Healing", ranks=n, skill="healing" } end
 function tpsupport.Herbalism(n) return Fixup{ display = "Herbalism", ranks=n, skill="herbalism" } end
 function tpsupport.HistoricLore(n) return Fixup{ display = "Historic Lore", ranks=n, skill="historiclore" } end
 function tpsupport.Influence(n) return Fixup{ display = "Influence", ranks=n, skill="influence" } end
