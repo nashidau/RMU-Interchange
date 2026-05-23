@@ -84,7 +84,7 @@ function tpsupport.PoisonMastery(n) return Fixup{ display = "Poison Mastery", ra
 function tpsupport.PowerDevelopment(n) return Fixup{ display = "Power Development", ranks=n, skill="powerdevelopment" } end
 function tpsupport.PowerManipulation(n) return Fixup{ display = "Power Manipulation", ranks=n, category="powermanipulation" } end
 function tpsupport.PowerManipulationNotPowerDevelopment(n)
-    local o = PowerManipulation(n)
+    local o = tpsupport.PowerManipulation(n)
     o.display = o.display .. " (Not Power Development)"
     o.notskill = "powerdevelopment"
     return o
