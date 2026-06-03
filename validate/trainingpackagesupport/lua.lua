@@ -37,7 +37,7 @@ function tpsupport.CreatureLoreUndead(n) return Fixup{ display = "Creature Lore:
 function tpsupport.CreatureLoreFaerie(n) return Fixup{ display = "Creature Lore: Faerie", ranks=n, skill="creaturelorefaerie" } end
 function tpsupport.Culinary(n) return Fixup{ display = "Culinary", ranks=n, skill="culinary" } end
 function tpsupport.Delving(n) return Fixup{ display = "Delving", ranks=n, category="delving" } end
-function tpsupport.DirectedSpells(n) return Fixup{ display = "Directed Spells", ranks=n, skill="directedspells" } end
+function tpsupport.DirectedSpells(n) return Fixup{ display = "Directed Spells", ranks=n, skill="directedspell" } end
 function tpsupport.Environmental(n) return Fixup{ display = "Environmental", ranks =n, category="environmental" } end
 function tpsupport.Fortitude(n) return Fixup{ display = "Fortitude", ranks=n, skill="fortitude" } end
 function tpsupport.Gymnastic(n) return Fixup{ display = "Gymnastic", ranks=n, category="gymnastic" } end
@@ -55,14 +55,15 @@ function tpsupport.Jumping(n) return Fixup{ display = "Jumping", ranks=n, skill=
 function tpsupport.Leadership(n) return Fixup{ display = "Leadership", ranks=n, skill="leadership" } end
 function tpsupport.Lore(n) return Fixup{ display = "Lore", ranks=n, category="lore" } end
 function tpsupport.MagicalRitual(n) return Fixup{ display = "Magical Ritual", ranks=n, skill="magicalritual" } end
-function tpsupport.MagicalRitualAlteration(n) return Fixup{ display = "Magical Ritual: Alteration", ranks=n, skill="magicalritualalteration" } end
-function tpsupport.MagicalRitualCreation(n) return Fixup{ display = "Magical Ritual: Creation", ranks=n, skill="magicalritualcreation" } end
-function tpsupport.MagicalRitualDefensive(n) return Fixup{ display = "Magical Ritual: Defensive", ranks=n, skill="magicalritualdefensive" } end
-function tpsupport.MagicalRitualDestruction(n) return Fixup{ display = "Magical Ritual: Destruction", ranks=n, skill="magicalritualdestruction" } end
-function tpsupport.MagicalRitualElemental(n) return Fixup{ display = "Magical Ritual: Elemental", ranks=n, skill="magicalritualelemental" } end
-function tpsupport.MagicalRitualHealing(n) return Fixup{ display = "Magical Ritual: Healing", ranks=n, skill="magicalritualhealing" } end
-function tpsupport.MagicalRitualInformational(n) return Fixup{ display = "Magical Ritual: Informational", ranks=n, skill="magicalritualinformational" } end
-function tpsupport.MagicalRitualSummoning(n) return Fixup{ display = "Magical Ritual: Summoning", ranks=n, skill="magicalritualsummoing" } end
+-- For some stupid reason the magical ritual skills don't have a magicalritual prefix.
+function tpsupport.MagicalRitualAlteration(n) return Fixup{ display = "Magical Ritual: Alteration", ranks=n, skill="alteration" } end
+function tpsupport.MagicalRitualCreation(n) return Fixup{ display = "Magical Ritual: Creation", ranks=n, skill="creation" } end
+function tpsupport.MagicalRitualDefensive(n) return Fixup{ display = "Magical Ritual: Defensive", ranks=n, skill="defensive" } end
+function tpsupport.MagicalRitualDestruction(n) return Fixup{ display = "Magical Ritual: Destruction", ranks=n, skill="destruction" } end
+function tpsupport.MagicalRitualElemental(n) return Fixup{ display = "Magical Ritual: Elemental", ranks=n, skill="elemental" } end
+function tpsupport.MagicalRitualHealing(n) return Fixup{ display = "Magical Ritual: Healing", ranks=n, skill="healing" } end
+function tpsupport.MagicalRitualInformational(n) return Fixup{ display = "Magical Ritual: Informational", ranks=n, skill="informational" } end
+function tpsupport.MagicalRitualSummoning(n) return Fixup{ display = "Magical Ritual: Summoning", ranks=n, skill="summoning" } end
 function tpsupport.MaterialsLore(n) return Fixup{ display = "Materials Lore", ranks=n, skill="materialslore" } end
 function tpsupport.MaterialsLoreStone(n) return Fixup{ display = "Materials Lore", ranks=n, skill="materialslore", specialisation= "Stone"  } end
 function tpsupport.ManeuveringInArmor(n) return Fixup{ display = "ManeuveringInArmour", ranks=n, skill="maneuveringinarmor" } end
