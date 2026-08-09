@@ -62,6 +62,14 @@ local function validmaybenumber(test, ...)
   return validnumber(test, ...)
 end
 
+validate.valid = valid
+validate.validnumber = validnumber
+
+
+local function getDefault(field, cur, default)
+  return cur[field] or default[field]
+end
+
 
 -- Attempts to open and parse a file.
 -- If the file ends in .json assume json.
@@ -741,15 +749,15 @@ function validate.parseTalentCost(cost)
   if base then
     return tonumber(base), 1, nil
   end
-  base = cost:match("^(-?%d+) / Tier$")
+  base = cost:match("^(-?%d+)%s*/%s*Tier$")
   if base then
     return tonumber(base), 10, nil
   end
-  base, tiercost = cost:match("^(%d+)%s*%+%s*(%d*) / Tier")
+  base, tiercost = cost:match("^(-?%d+)%s*%+%s*(-?%d*)%s*/%s*Tier")
   if base then
     return tonumber(base), 10, tonumber(tiercost)
   end
-  base, second = cost:match("^(%d+)%s*/%s*(%d*)$")
+  base, second = cost:match("^(-?%d+)%s*/%s*(-?%d*)$")
   if base then
     base = tonumber(base)
     second = tonumber(second)
@@ -760,9 +768,21 @@ end
 
 function validate.validatetalent(name, talent)
   valid(talent.group, "Talent needs group", name)
-  valid(talent.talentcategory, "Talent needs category", name)
   valid(talent.content, "Talent needs content", name)
-  validnumber(talent.Cost, "Talent needs numeric cost", name)
+  if valid(talent.Cost or talent.cost, "Talent needs numeric cost", name) then
+    local c, mt, tc = validate.parseTalentCost(talent.Cost or talent.cost)
+    if c == nil then
+      warning("Talent cost unable to match ", name, talent.Cost)
+    end
+    talent.Cost = c -- kill the old one
+    talent.cost = nil
+    if not talent.Tiers then
+      talent.Tiers = mt
+    end
+    talent['Cost per Tier'] = tc
+  end
+  -- Flaws don't have categories
+  valid(talent.Cost < 0 or talent.talentcategory, "Talent needs talentcategory", name)
   validnumber(talent.Tiers, "Talent needs tiers", name)
   validmaybenumber(talent["Cost per Tier"], "Talent needs tiers", name)
 end
@@ -1010,7 +1030,129 @@ function validate.attacktable(table, name)
 
 end
 
+local itemfields = {
+  magicitemtype = true, Type = true, Subtype = true, content = true,
+  Cost = true, level = true, Time = true,
+  ['Attacks Blocked'] = true, ['DB Bonus'] = true,
+  ['data-effects'] = true,
+  Strength = true, Weight = true,
+  AT = true, ["Enc%"] = true, ["Maneuver Penalty"] = true, ["Perception Penalty"] = true, ["Ranged Penalty"] = true,
+  -- Weapons
+  ["Attack Table"] = true, Length = true, OB = true, RI = true,
+  Size = true, material = true, Fumble = true,
+  Difficulty = true,
+};
 
+local shieldsubtypes = {
+  Wall = { ['Attacks Blocked'] = 4, ['DB Bonus'] = 30 },
+  Full =  { ['Attacks Blocked'] = 3, ['DB Bonus'] = 25 },
+  Normal = { ['Attacks Blocked'] = 2, ['DB Bonus'] = 20 },
+  Target = { ['Attacks Blocked'] = 1, ['DB Bonus'] = 15 },
+};
+local helmetinfo = {
+  {  x = "y", },
+  { ["Enc%"] = 1, Strength = 30, ["Maneuver Penalty"] =   0, ["Perception Penalty"] =  -3, ["Ranged Penalty"] = 0 },
+  { ["Enc%"] = 1, Strength = 30, ["Maneuver Penalty"] =   0, ["Perception Penalty"] =  -5, ["Ranged Penalty"] = 0 },
+  { ["Enc%"] = 2, Strength = 35, ["Maneuver Penalty"] =  -3, ["Perception Penalty"] =  -7, ["Ranged Penalty"] = 0 },
+  { ["Enc%"] = 2, Strength = 40, ["Maneuver Penalty"] =  -5, ["Perception Penalty"] =  -9, ["Ranged Penalty"] = 0 },
+  { ["Enc%"] = 2, Strength = 45, ["Maneuver Penalty"] =  -6, ["Perception Penalty"] = -10, ["Ranged Penalty"] = 0 },
+  { ["Enc%"] = 3, Strength = 50, ["Maneuver Penalty"] =  -7, ["Perception Penalty"] = -12, ["Ranged Penalty"] = 0 },
+  { ["Enc%"] = 3, Strength = 55, ["Maneuver Penalty"] =  -8, ["Perception Penalty"] = -12, ["Ranged Penalty"] = 0 },
+  { ["Enc%"] = 3, Strength = 70, ["Maneuver Penalty"] =  -9, ["Perception Penalty"] = -15, ["Ranged Penalty"] = 0 },
+  { ["Enc%"] = 3, Strength = 75, ["Maneuver Penalty"] = -10, ["Perception Penalty"] = -15, ["Ranged Penalty"] = 0 },
+}
+
+local armorsubtypes = { Full = 1, Torso = 1, Helmet = 1, Greaves = 1, Vambraces = 1 };
+local armormaterials = { cloth = true, leather = true, metal = true, bone = true };
+function validate.validatearmor(name, data)
+  if not data.Type then
+    warning("Armor has no type", name, "data/armor.json");
+  elseif data.Type ~= 'Armor' and data.Type ~= 'Shield' then
+    warning("Armor must be a Armor of shield", name, data.Type);
+    return
+  end
+  if not data.Subtype then
+    warning("Armor has no Subtype", name)
+    return
+  end
+  if data.Type == 'Shield' then
+    if not shieldsubtypes[data.Subtype] then
+      warning("Unknown shuield Subtype", data.Subtype, name)
+      return
+    end
+    local sinfo = shieldsubtypes[data.Subtype]
+    data['Attacks Blocked'] = data['Attacks Blocked'] or sinfo['Attacks Blocked'];
+    data['DB Bonus'] = data['DB Bonus'] or sinfo['DB Bonus'];
+  elseif data.Type == 'Armor' then
+    if not armorsubtypes[data.Subtype] then warning("Unknown armor subtype", data.Subtype, name) end
+    if not data.AT then
+      warning("Armor missing AT", name)
+      return
+    end
+    local defaults = nil
+    if data.Subtype == 'Helmet' then
+      defaults = helmetinfo[data.AT]
+    end
+    if defaults then
+      data["Enc%"] = getDefault("Enc%", data, defaults)
+      data["Maneuver Penalty"] = getDefault("Maneuver Penalty", data, defaults)
+      data["Ranged Penalty"] = getDefault("Ranged Penalty", data, defaults)
+      data["Perception Penalty"] = getDefault("Perception Penalty", data, defaults)
+    end
+    if not data.material then
+      warning("material missing on", name)
+    elseif not armormaterials[data.material] then
+      warning("Unknown material", data.material, name)
+    end
+    if not data["Enc%"] then warning("Enc% missing on", name) end
+    if not data["Maneuver Penalty"] then warning("Maneuver Penalty missing on", name) end
+    if not data["Ranged Penalty"] then warning("Ranged Penalty missing on", name) end
+    if not data["Perception Penalty"] then warning("Perception Penalty missing on", name) end
+  end
+end
+
+
+
+--- Check no unknown fields (likely typos)
+local function validatefields(name, data, fielddb)
+  for k, _ in pairs(data) do
+    if not fielddb[k] then
+      warning("Unknown field", k, "in", name)
+    end
+  end
+end
+
+-- FIXME: Need to validate item.Type
+-- Weapon, Armor, Clothes
+function validate.magicitem(name, item)
+  validatefields(name, item, itemfields)
+  if not item.Type then
+    warning("Missing item Type", name)
+    return
+  end
+  if item.Type == 'Weapon' then
+    validate.validateweapon(name, item)
+  elseif item.Type == 'Armor' then
+    validate.validatearmor(name, item)
+  end
+
+end
+
+local weaponrequiredfields = {
+  Cost = true, Weight = true, Strength = true, Fumble = true, Subtype = true,
+  ["Attack Table"] = true, material = true,
+}
+function validate.validateweapon(item, data)
+  if data.Subtype and data.Subtype == 'Ammunition' then
+    return;
+  end
+  -- Check the required fields
+  for key in pairs(weaponrequiredfields) do
+    if not data[key] then
+      warning("Missing required field", item, key)
+    end
+  end
+end
 
 
 
