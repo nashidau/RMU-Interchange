@@ -434,7 +434,57 @@ local spelltypes = {
     Fm = true, Im = true,
     Ed = true, Eb = true,
     varies = true, -- Arcane Temple
-  }
+}
+
+-- So all should use the short name
+local spelldurations = {
+  P = true, C = true,
+  ["-"] = true,
+  ["1 fall"] = true, -- Landing spells
+  ["1 missile"] = true, -- Deflections
+  ["sleep"] = true,
+  ["1 spell"] = true,
+  ["1 rnd"] = true,
+  ["2 rnds"] = true,
+  ["3 rnds"] = true,
+  ["4 rnds"] = true,
+  ["5 rnds"] = true,
+  ["6 rnds"] = true,
+  ["10 rnds"] = true,
+  ["1 rnd/lvl"] = true,
+  ["1 rnd/lvl (C)"] = true,
+  ["1 rnd/5 fail"] = true,
+  ["1 rnd/10 fail"] = true,
+  ["1 min"] = true,
+  ["1 min/lvl"] = true,
+  ["1 min/lvl (C)"] = true,
+  ["1 min/5 fail"] = true,
+  ["1 min/10 fail"] = true,
+  ["10 min/lvl"] = true,
+  ["10 min/lvl (C)"] = true,
+  ["1 hr"] = true,
+  ["4 hrs"] = true,
+  ["8 hrs"] = true,
+  ["1 hr/lvl"] = true,
+  ["1 hr/5 fail"] = true,
+  ["1 hr/10 fail"] = true,
+  ["24 hrs"] = true,
+  ["1 day"] = true,
+  ["1 day/lvl"] = true,
+  ["1 day/5 fail"] = true,
+  ["1 day/10 fail"] = true,
+  ["1 week/lvl"] = true,
+  ["1 week/5 fail"] = true,
+  ["1 week/10 fail"] = true,
+  ["1 month/lvl"] = true,
+  ["1 month/5 fail"] = true,
+  ["1 month/10 fail"] = true,
+  ["1 year"] = true,
+  ["1 year/lvl"] = true,
+  ["1 year/5 fail"] = true,
+  ["1 year/10 fail"] = true,
+  varies = true,
+}
 
 local spelllistSpellFields = {
   level = "number", name = "string", aoe = "string", range = "string", type = "string",
@@ -493,8 +543,11 @@ function validate.validatespelllist(name, list, options)
       if not spell.aoe then warning("Spell missing aoe", spell.name, name) end
       if not spell.duration then
 	warning("Spell missing duration", spell.name, name)
-      elseif spell.duration:match("d\\d") then
-	warning("Spell duration has a 'd'",spell.name, spell.duration, name)
+      else
+	local otherd = options.specialdurations or {}
+	if not spelldurations[spell.duration] and not otherd[spell.duration] then
+	  warning("Unknown duration", spell.duration, spell.name, name)
+	end
       end
       if not spell.range then warning("Spell missing range", spell.name, name) end
       -- FIXME: Validate type
@@ -562,6 +615,29 @@ function validate.validatespelllist(name, list, options)
   end
 end
 
+local durationSubs = {
+  level = "lvl",
+  round = "rnd",
+  hour = "hr",
+  minute = "min"
+};
+
+validate.durationSubCount = 0
+
+function validate.canoniseDuration(spell)
+  local d = spell.duration
+  local changes = 0
+
+  for full,short in pairs(durationSubs) do
+    local count
+    d, count = d:gsub(full, short)
+    changes = changes + count
+  end
+  spell.duration = d
+    validate.durationSubCount = validate.durationSubCount + changes
+    return changes
+end
+
 local costs = {
   ["1/2"] = 12, ["1/3"] = 11, ["2/3"] = 10, ["2/4"] = 9,
   ["3/4"] = 8, ["3/5"] = 7, ["4/6"] = 6, ["5/7"] = 5,
@@ -622,7 +698,7 @@ function validate.validateprofession(name, prof)
     for n in pairs(prof['data-skillCost']) do table.insert(cnames, n) end
     table.sort(cnames)
     local aptitudes = {}
-    for i, cat in pairs(cnames) do
+    for _, cat in pairs(cnames) do
       local cost = prof['data-skillCost'][cat]
       if catsseen[cat] then
 	warning("Duplicate cost")
@@ -636,7 +712,7 @@ function validate.validateprofession(name, prof)
       aptitudespent = aptitudespent + (aptitudecost - maxaptitude)
       if aptitudecost < maxaptitude then
         warning("Development cost of skill is too high", name, aptitudecost, cat, maxaptitude,
-	    maxcost[category])
+	    maxcost[cat])
       end
       spent = spent + aptitudecost
     end
@@ -810,7 +886,7 @@ function validate.validatetp(name, tp)
       for field, _ in pairs(req) do
 	valid(tpreqfields[field], "Invalid field in TP requires", field, name)
       end
-      
+
       valid(req.ranks, "Missing ranks", name)
       if req.ranks then
 	ranks = ranks + req.ranks
@@ -900,7 +976,7 @@ function validate.parseATDB(str, creature, movelist, skillslist)
       table.insert(defenses, {name="Full Dodge", dbmod = bonus, action="full"} )
       if shieldbonus > 0 then
 	-- Shield gives us passive block, partial block, fullblock
-	table.insert(defenses, {name=string.format("Passive Block (%s)", shieldtype), 
+	table.insert(defenses, {name=string.format("Passive Block (%s)", shieldtype),
 				dbmod = shieldbonus, action = "auto"});
 	table.insert(defenses, {name=string.format("Partial Block (%s)", shieldtype),
 				dbmod = shieldbonus + shieldranks, action = "concentration"});
@@ -973,7 +1049,7 @@ local function higherdmg(first, second)
   if not scrit and not fcrit then
     return false
   end
-  
+
   -- Second had a crit, but not the first
   if scrit and not fcrit then
     return true
