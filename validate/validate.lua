@@ -486,6 +486,172 @@ local spelldurations = {
   varies = true,
 }
 
+local spellranges = {
+  self = true,
+  touch = true,
+  varies = true,
+  ["2'"] = true,
+  ["5'/lvl"] = true,
+  ["10'"] = true,
+  ["10'/lvl"] = true,
+  ["20'"] = true,
+  ["20'/lvl"] = true,
+  ["40'"] = true,
+  ["50'"] = true,
+  ["100'"] = true,
+  ["100'/lvl"] = true,
+  ["200'"] = true,
+  ["300'"] = true,
+  ["500'"] = true,
+  ["500'/lvl"] = true,
+  ["1000'"] = true,
+  ["1000'/lvl"] = true,
+  ["2000'/lvl"] = true,
+  ["1 mile"] = true,
+  ["1 mi/lvl"] = true,
+  ["3 mi"] = true,
+  ["5 mi"] = true,
+  ["10 mi"] = true,
+  ["10 mi/lvl"] = true,
+  ["20 mi"] = true,
+  ["100 mi/lvl"] = true,
+  unlimited = true,
+  -- Bolts
+  ["<5'>"] = true,
+  ["<15'>"] = true,
+  ["<25'>"] = true,
+  ["<50'>"] = true,
+  ["<75'>"] = true,
+  ["<125'>"] = true,
+  -- Hurling
+  ["10'(<60'>)"] = true,
+}
+
+local spellaoes = {
+  caster = true,
+  varies = true,
+  -- weird stuff
+  ["1 animal"] = true,
+  ["1 animal/lvl"] = true,
+  ["3 animals"] = true,
+  ["1 attack"] = true,
+  ["2 attacks"] = true,
+  ["3 attacks"] = true,
+  ["5 attacks"] = true,
+  ["1 corpse"] = true,
+  ["1 creature"] = true,
+  ["1 creature/lvl"] = true,
+  ["1+ creatures"] = true,
+  ["1-2 creatures"] = true,
+  ["1-4 creatures"] = true,
+  ["1-10 creatures"] = true,
+  ["2 creatures"] = true,
+  ["3 creatures"] = true,
+  ["1 demon"] = true,
+  ["1 directed spell"] = true,
+  ["1 elemental"] = true,
+  ["1 entity"] = true,
+  ["1 fire"] = true,
+  ["1 gallon/lvl"] = true,
+  ["1 item"] = true,
+  ["1 ley line"] = true,
+  ["1 limb"] = true,
+  ["1 missile"] = true,
+  ["2 missiles"] = true,
+  ["3 missiles"] = true,
+  ["1 node"] = true,
+  ["2 nodes"] = true,
+  ["1 person"] = true,
+  ["1 plant"] = true,
+  ["1 point"] = true, -- sunfires and friends
+  ["1 qt"] = true,
+  ["1 qt/lvl"] = true,
+  ["1 spell"] = true,
+  ["2 spells"] = true,
+  ["1 spirit"] = true, -- Half of Arcane
+  ["1 object"] = true,
+  ["1 weapon"]= true,
+  ["spells"] = true, -- Cancel mostly
+  -- targets
+  ["1 target"] = true,
+  ["1 target/lvl"] = true,
+  ["1 target/5 lvls"] = true,
+  ["1+ targets"] = true,
+  ["1-3 targets"] = true,
+  ["2 targets"] = true,
+  ["3 targets"] = true,
+  ["5 targets"] = true,
+  ["10 targets"] = true,
+  -- Radii
+  ["6\"R"] = true,
+  ["1'R/lvl"] = true,
+  ["2'R/lvl"] = true,
+  ["5'R"] = true,
+  ["5'R/lvl"] = true,
+  ["10'R"] = true,
+  ["10'R/lvl"] = true,
+  ["15'R/lvl"] = true,
+  ["20'R"] = true,
+  ["25'R"] = true,
+  ["30'R"] = true,
+  ["40'R"] = true,
+  ["50'R"] = true,
+  ["50'R/lvl"] = true,
+  ["100'R"] = true,
+  ["100'R/lvl"] = true,
+  ["150'R"] = true,
+  ["200'R"] = true,
+  ["250'R"] = true,
+  ["500'R"] = true,
+  ["1000'R"] = true,
+  ["1000'R/lvl"] = true,
+  ["1 mile R"] = true,
+  ["1 mi/lvl R"] = true,
+  -- Weights
+  ["1 lb"] = true,
+  ["1 lb/lvl"] = true,
+  ["5 lbs"] = true,
+  ["10 lbs/lvl"] = true,
+  ["20 lbs/lvl"] = true,
+  ["25 lbs"] = true,
+  ["50 lbs"] = true,
+  ["50 lbs/lvl"] = true,
+  -- Volumes
+  ["1 cu'"] = true,
+  ["1 cu'/lvl"] = true,
+  ["2 cu'/lvl"] = true,
+  ["10 cu'"] = true,
+  ["100 cu'"] = true,
+  ["100 cu'/lvl"] = true,
+  ["1000 cu'"] = true,
+  ["1000 cu'/lvl"] = true,
+  ["10000 cu'"] = true,
+  -- Cubes (walls)
+  ["10'x10'x1\""] = true,
+  ["10'x10'x(1-3)'"] = true,
+  ["10'x10'x1'"] = true,
+  ["10'x1'x1'/lvl"] = true,
+  ["10'x10'x5'"] = true,
+  ["10'x10'x10'"] = true,
+  ["10'x1/lvl'x(1-3)'"] = true,
+  ["20'x10'x1\""] = true,
+  ["20'x10'x1'"] = true,
+  ["20'x10'x3'"] = true,
+  ["20'x10'x6\""] = true,
+  ["20'x10'x6'"] = true,
+  ["20'x10'x10'"] = true,
+  ["20'x10'x(1-3)'"] = true,
+  ["20'x20'x10'"] = true,
+  ["20'x20'x20'"] = true,
+  ["40'x10'x6'"] = true,
+  ["50'x10'x1'"] = true,
+  ["50'x50'x50'"] = true,
+  ["100'x10'x1'"] = true,
+  ["100'x10'x1\""] = true,
+  ["100'x10'x6'"] = true,
+  ["100'x50'x30'"] = true,
+}
+
 local spelllistSpellFields = {
   level = "number", name = "string", aoe = "string", range = "string", type = "string",
   duration = "string", description = "string", rrmod = "number", instant = "boolean",
@@ -540,7 +706,15 @@ function validate.validatespelllist(name, list, options)
 	foundlevels[spell.level] = true
       end
 
-      if not spell.aoe then warning("Spell missing aoe", spell.name, name) end
+      if not spell.aoe then
+	warning("Spell missing aoe", spell.name, name)
+      else
+	local otheraoes = options.specialaoes or {}
+	if not spellaoes[spell.aoe] and not otheraoes[spell.aoe] then
+	  warning("Unknown AoE", spell.aoe, spell.name, name)
+	end
+
+      end
       if not spell.duration then
 	warning("Spell missing duration", spell.name, name)
       else
@@ -549,13 +723,19 @@ function validate.validatespelllist(name, list, options)
 	  warning("Unknown duration", spell.duration, spell.name, name)
 	end
       end
-      if not spell.range then warning("Spell missing range", spell.name, name) end
-      -- FIXME: Validate type
+      if not spell.range then
+	warning("Spell missing range", spell.name, name)
+      else
+	local otherrange = options.specialranges or {}
+	if not spellranges[spell.range] and not otherrange[spell.range] then
+	  warning("Unknown range", spell.range, spell.name, name)
+	end
+      end
       if not spell.type then
 	warning("Spell missing type", spell.name, name)
       else
 	-- We allow "varies" for some Arcane list
-	if not spelltypes[spell.type] and spell.type ~= "Varies" then
+	if not spelltypes[spell.type] and spell.type ~= "varies" then
 	  warning("Invalid spell type", spell.type, spell.name)
 	end
       end
