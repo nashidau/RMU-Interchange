@@ -55,7 +55,7 @@ function tpsupport.Jumping(n) return Fixup{ display = "Jumping", ranks=n, skill=
 function tpsupport.Leadership(n) return Fixup{ display = "Leadership", ranks=n, skill="leadership" } end
 function tpsupport.Lore(n) return Fixup{ display = "Lore", ranks=n, category="lore" } end
 function tpsupport.MagicalRitual(n) return Fixup{ display = "Magical Ritual", ranks=n, skill="magicalritual" } end
--- For some stupid reason the magical ritual skills don't have a magicalritual prefix.
+-- For some stupid reason the magical ritual skills don't have a `magicalritual` prefix.
 function tpsupport.MagicalRitualAlteration(n) return Fixup{ display = "Magical Ritual: Alteration", ranks=n, skill="alteration" } end
 function tpsupport.MagicalRitualCreation(n) return Fixup{ display = "Magical Ritual: Creation", ranks=n, skill="creation" } end
 function tpsupport.MagicalRitualDefensive(n) return Fixup{ display = "Magical Ritual: Defensive", ranks=n, skill="defensive" } end
@@ -63,7 +63,7 @@ function tpsupport.MagicalRitualDestruction(n) return Fixup{ display = "Magical 
 function tpsupport.MagicalRitualElemental(n) return Fixup{ display = "Magical Ritual: Elemental", ranks=n, skill="elemental" } end
 function tpsupport.MagicalRitualHealing(n) return Fixup{ display = "Magical Ritual: Healing", ranks=n, skill="healing" } end
 function tpsupport.MagicalRitualInformational(n) return Fixup{ display = "Magical Ritual: Informational", ranks=n, skill="informational" } end
-function tpsupport.MagicalRitualSummoning(n) return Fixup{ display = "Magical Ritual: Summoning", ranks=n, skill="summoning" } end
+function tpsupport.MagicalRitualSummoning(n) return Fixup{ display = "Magical Ritual: Summoning & Transportation", ranks=n, skill="summoningtransportation" } end
 function tpsupport.MaterialsLore(n) return Fixup{ display = "Materials Lore", ranks=n, skill="materialslore" } end
 function tpsupport.MaterialsLoreStone(n) return Fixup{ display = "Materials Lore", ranks=n, skill="materialslore", specialisation= "Stone"  } end
 function tpsupport.ManeuveringInArmor(n) return Fixup{ display = "ManeuveringInArmour", ranks=n, skill="maneuveringinarmor" } end
