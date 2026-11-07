@@ -951,7 +951,14 @@ function validate.validateprofession(name, prof)
       aptitudespent = aptitudespent + 5
       table.insert(aptitudes, string.format("%3d Hybrid Realm Penalty", 5))
     end
-    if prof.Realm ~= "None" then
+    if prof.BaseLists then
+      local count = math.ceil(prof.BaseLists / 3)
+      print("count", count, prof.BaseLists)
+      -- Two aptitude is 3 lists
+      spent = spent + count * 2;
+      aptitudespent = aptitudespent + count * 2
+      table.insert(aptitudes, string.format("%3d Base Lists cost", count * 2))
+    elseif prof.Realm ~= "None" then
       -- Caster in general (6 base lists)
       spent = spent + 4
       aptitudespent = aptitudespent + 4
