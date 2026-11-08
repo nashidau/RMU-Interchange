@@ -773,6 +773,8 @@ function validate.validatespelllist(name, list, options)
 	      end
 	    elseif not spellnames[otherspell] then
 	      warning("Could not find referenced spell", otherspell, spell.name, name)
+	    elseif otherspell == spell.name then
+	      warning("Self referential spell", otherspell, spell.name, name)
 	    end
 	  end
 	end
