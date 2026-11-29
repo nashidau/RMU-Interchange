@@ -985,8 +985,13 @@ function validate.validateprofession(name, prof)
 
   assert(getAptitudeCost(prof["data-Spellcasting"].Base))
   assert(getAptitudeCost(prof["data-Spellcasting"].Open))
-  assert(getAptitudeCost(prof["data-Spellcasting"].Closed))
   assert(getAptitudeCost(prof["data-Spellcasting"].Arcane))
+  assert(getAptitudeCost(prof["data-Spellcasting"].Closed))
+  assert(getAptitudeCost(prof["data-Spellcasting"].Limited))
+   print(prof.Name, getAptitudeCost(prof["data-Spellcasting"].Limited), getAptitudeCost(prof["data-Spellcasting"].Closed), prof["data-Spellcasting"].Limited )
+  -- So Limited is 1 higher, unless Closed is already 15/20
+  assert((getAptitudeCost(prof["data-Spellcasting"].Limited) == getAptitudeCost(prof["data-Spellcasting"].Closed) - 1) or
+	  (prof["data-Spellcasting"].Limited == "15/20"))
   assert(getAptitudeCost(prof["data-Spellcasting"].Restricted))
   assert(getAptitudeCost(prof["data-Spellcasting"]['Magical Ritual']))
   assert(getAptitudeCost(prof["data-Spellcasting"].Base) >= getAptitudeCost("7/10"))
