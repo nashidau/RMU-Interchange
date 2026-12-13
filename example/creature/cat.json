@@ -37,7 +37,7 @@
     {
       "type": "walk",
       "pace": "Run",
-      "bmr": "22"
+      "bmr": 22
     }
   ],
   "data-skills": [

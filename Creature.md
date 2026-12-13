@@ -184,7 +184,7 @@ List of movements.
     {
       "type": "walk",
       "pace": "Run",
-      "bmr": "22"
+      "bmr": 22
     }
   ],
 ```

@@ -1,5 +1,7 @@
 # Data Exchange Formats for RMU
 
+[![Validate](https://github.com/nashidau/RMU-Interchange/actions/workflows/validate.yml/badge.svg)](https://github.com/nashidau/RMU-Interchange/actions/workflows/validate.yml)
+
 This repo shows examples of data for interchange of data between software for Rolemaster Unified.
 
 This is all unoffical; although many of the tools may be official
@@ -30,3 +32,9 @@ example/race/laan.json: race 'Laan' is clean
 ```
 
 It can be run from any directory. Tested with Lua 5.5.
+
+To check every file in `example/` (this is what CI runs on each push):
+
+```sh
+sh validate/validate-examples.sh
+```
