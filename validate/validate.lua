@@ -10,7 +10,6 @@ local colors = assert(require[[ansicolors]])
 local path = "./"
 do
   local info = debug.getinfo(1)
-  print("info.source", info.source)
   path = info.source:match("@(.*)validate.lua")
 end
 
@@ -80,6 +79,7 @@ function validate.loadfile(readpath)
     return dofile(readpath)
   elseif readpath:match".json" then
     local raw = validate.readfile(readpath)
+    if not raw then return nil, "Unable to open " .. readpath end
     return json.decode(raw)
   end
   return nil, "Unable to load " .. readpath
@@ -100,7 +100,6 @@ local attacktables = {
 	["Whip"] = true,
 };
 
-print("Loading attacks.json")
 validate._attacks = validate.loadfile(path .. "attacks.json")
 for code, attack in pairs(validate._attacks) do
   if not attack.table or not attacktables[attack.table] then
@@ -109,7 +108,6 @@ for code, attack in pairs(validate._attacks) do
   if not attack.size then warning("Missing size", code) end
   if not attack.type then warning("Missing type of attack", code) end
 end
-print("Done")
 
 local function processdefault(title, file)
   print("## " .. title);
@@ -252,11 +250,15 @@ function validate.validateattackspecial(str, name, attack)
   return str
 end
 
-function validate.validatecreature(cr)
-  local name = cr.Name;
-  if not name then
-    warning("Creature has no name")
+function validate.validatecreature(name, cr)
+  -- Older callers passed just the creature; keep that working.
+  if cr == nil and type(name) == 'table' then
+    name, cr = nil, name
   end
+  if not cr.Name then
+    warning("Creature has no name", name)
+  end
+  name = name or cr.Name
 
   valid(cr.initiative, "Missing initiaive", name)
 
@@ -388,19 +390,109 @@ function validate.validateculture(name, culture)
 	influence = 2, socialawareness = 2, trading = 2, concealment = 2, stalking = 2,
 	languages = 20,
       };
-  for _, skillpair in ipairs(culture['data-skills']) do
-    local skill = skillpair.skill
-    local ranks = skillpair.ranks
-    if not knowncultureskills[skill] then
-      warning("Unknown culture skill", skill, name)
-    elseif ranks > knowncultureskills[skill] then
-      warning("Too many ranks", ranks, skill, "Limit", knowncultureskills[skill])
+  if type(culture['data-skills']) ~= 'table' then
+    warning("Culture missing skills (data-skills)", name)
+  else
+    for _, skillpair in ipairs(culture['data-skills']) do
+      local skill = skillpair.skill
+      local ranks = skillpair.ranks
+      if not knowncultureskills[skill] then
+	warning("Unknown culture skill", skill, name)
+      elseif type(ranks) ~= 'number' then
+	warning("Culture skill ranks should be a number", skill, ranks, name)
+      elseif ranks > knowncultureskills[skill] then
+	warning("Too many ranks", ranks, skill, "Limit", knowncultureskills[skill], name)
+      end
     end
   end
   if not culture.content then
     warning("Culture does not have content", name)
   end
 
+end
+
+-- Validate a race, following the format in Race.md.
+local racefields = { Name = true, content = true, ['data-health'] = true,
+  ['data-Talents'] = true, ['Bonus DP'] = true, ['data-rrs'] = true,
+  ['data-stats'] = true, ['data-size'] = true }
+local racerrs = { Mentalism = true, Physical = true, Fear = true, Essence = true,
+  Channeling = true }
+local racestats = { Agility = true, Constitution = true, Empathy = true,
+  Intuition = true, Memory = true, Presence = true, Quickness = true,
+  Reasoning = true, ['Self Discipline'] = true, Strength = true }
+local racesizefields = { Stride = true, ['Height (M)'] = true, ['Height (F)'] = true,
+  ['Weight (M)'] = true, ['Weight (F)'] = true, Size = true, Variance = true }
+local racesizes = { MI = true, D = true, T = true, S = true, M = true, B = true,
+  L = true, H = true, G = true, E = true, I = true, O = true, V = true }
+
+-- Check every key of an object is a known one, and every value a number.
+local function validnumberfields(obj, known, what, name)
+  for key, value in pairs(obj) do
+    if not known[key] then
+      warning("Unknown " .. what, key, name)
+    elseif type(value) ~= 'number' then
+      warning(what .. " should be a number", key, value, name)
+    end
+  end
+end
+
+function validate.validaterace(name, race)
+  for field in pairs(race) do
+    valid(racefields[field], "Unknown race field", field, name)
+  end
+  valid(race.Name, "Race missing Name", name)
+  valid(race.content, "Race missing content", name)
+  validnumber(race['Bonus DP'], "Race needs a numeric Bonus DP", name)
+
+  local health = race['data-health']
+  if type(health) ~= 'table' then
+    warning("Race missing data-health", name)
+  else
+    validnumber(health['Base Hits'], "Race needs numeric Base Hits", name)
+    local mult = health['Recovery Mult']
+    valid(type(mult) == 'string' and mult:match("^%d*%.?%d+x$"),
+	"Recovery Mult should be in the form Nx (eg 1x, 0.5x)", mult, name)
+    validmaybenumber(health.Endurance, "Endurance should be a number", name)
+  end
+
+  if race['data-Talents'] ~= nil then
+    if type(race['data-Talents']) ~= 'table' then
+      warning("data-Talents should be an array", name)
+    else
+      for _, talent in ipairs(race['data-Talents']) do
+	valid(type(talent.Talent) == 'string', "Race talent needs a Talent name", name)
+      end
+    end
+  end
+
+  if type(race['data-rrs']) ~= 'table' then
+    warning("Race missing data-rrs", name)
+  else
+    validnumberfields(race['data-rrs'], racerrs, "RR", name)
+  end
+
+  if type(race['data-stats']) ~= 'table' then
+    warning("Race missing data-stats", name)
+  else
+    validnumberfields(race['data-stats'], racestats, "stat", name)
+  end
+
+  local size = race['data-size']
+  if size ~= nil then
+    if type(size) ~= 'table' then
+      warning("data-size should be an object", name)
+    else
+      for key, value in pairs(size) do
+	if not racesizefields[key] then
+	  warning("Unknown size field", key, name)
+	elseif key == 'Size' then
+	  valid(racesizes[value], "Unknown racial size", value, name)
+	else
+	  validnumber(value, "Size field should be a number", key, value, name)
+	end
+      end
+    end
+  end
 end
 
 local asFormats = {
@@ -851,15 +943,13 @@ local maxcost = {
 --]]
 local function getAptitudeCost(cost)
   if not costs[cost] then
-    print("Unknown cost ", cost)
-    assert("Bad cost")
+    error("Unknown development cost: " .. tostring(cost), 2)
   end
   return costs[cost]
 end
 local function getMaxAptitudeCost(category)
   if not maxcost[category] then
-    print("Unknown Category", category)
-    assert("Bad Category")
+    error("Unknown skill category: " .. tostring(category), 2)
   end
   return getAptitudeCost(maxcost[category])
 end
@@ -871,6 +961,10 @@ function validate.validateprofession(name, prof)
   if not prof['data-knacks'] then warning("Profession missing knacks", name) end
   if not prof['data-CombatTraining'] then warning("Profession missing Combat Training costs", name) end
   if not prof['data-Spellcasting'] then warning("Profession missing spell costs (Spellcasting)", name) end
+  if not (prof['data-skillCost'] and prof['data-CombatTraining'] and prof['data-Spellcasting']) then
+    -- Can't check costs without all the cost tables.
+    return
+  end
   do
     local spent = 0;
     local aptitudespent = 0
@@ -898,7 +992,7 @@ function validate.validateprofession(name, prof)
       end
       spent = spent + aptitudecost
     end
-    assert(catcount == 23)
+    valid(catcount == 23, "Profession should have 23 skill categories; got", catcount, name)
 
     do
       local apcost = getAptitudeCost(prof["data-Spellcasting"].Open);
@@ -955,7 +1049,6 @@ function validate.validateprofession(name, prof)
     end
     if prof.BaseLists then
       local count = math.ceil(prof.BaseLists / 3)
-      print("count", count, prof.BaseLists)
       -- Two aptitude is 3 lists
       spent = spent + count * 2;
       aptitudespent = aptitudespent + count * 2
@@ -973,37 +1066,38 @@ function validate.validateprofession(name, prof)
       print(string.format("%d/75 aptitudes", aptitudespent))
     end
   end
-  -- Also check the other Combat Training skills are valid values
-  assert(getAptitudeCost(prof["data-CombatTraining"]["Combat Training 1"]))
-  assert(getAptitudeCost(prof["data-CombatTraining"]["Combat Training 2"]))
-  assert(getAptitudeCost(prof["data-CombatTraining"]["Combat Training 3"]))
-  assert(getAptitudeCost(prof["data-CombatTraining"]["Combat Training 4"]))
-  assert(getAptitudeCost(prof["data-CombatTraining"]["Combat Training 1"]) >= getAptitudeCost("6/8"))
-  assert(getAptitudeCost(prof["data-CombatTraining"]["Combat Training 2"]) >= getAptitudeCost("7/10"))
-  assert(getAptitudeCost(prof["data-CombatTraining"]["Combat Training 3"]) >= getAptitudeCost("12/15"));
-  assert(getAptitudeCost(prof["data-CombatTraining"]["Combat Training 4"]) >= getAptitudeCost("15/20"));
+  -- Check each Combat Training and Spellcasting cost is a known cost, and
+  -- no cheaper than the minimum allowed for it.
+  local function checkcost(group, field, minimum)
+    local cost = prof[group][field]
+    if not costs[cost] then
+      return warning("Unknown or missing cost", group, field, cost, name)
+    end
+    return valid(costs[cost] >= costs[minimum], "Cost is cheaper than the minimum",
+	group, field, cost, "minimum", minimum, name)
+  end
+  checkcost("data-CombatTraining", "Combat Training 1", "6/8")
+  checkcost("data-CombatTraining", "Combat Training 2", "7/10")
+  checkcost("data-CombatTraining", "Combat Training 3", "12/15")
+  checkcost("data-CombatTraining", "Combat Training 4", "15/20")
 
-  assert(getAptitudeCost(prof["data-Spellcasting"].Base))
-  assert(getAptitudeCost(prof["data-Spellcasting"].Open))
-  assert(getAptitudeCost(prof["data-Spellcasting"].Arcane))
-  assert(getAptitudeCost(prof["data-Spellcasting"].Closed))
-  assert(getAptitudeCost(prof["data-Spellcasting"].Limited))
-   print(prof.Name, getAptitudeCost(prof["data-Spellcasting"].Limited), getAptitudeCost(prof["data-Spellcasting"].Closed), prof["data-Spellcasting"].Limited )
+  local spells = prof["data-Spellcasting"]
+  checkcost("data-Spellcasting", "Base", "7/10")
+  checkcost("data-Spellcasting", "Open", "9/12")
+  checkcost("data-Spellcasting", "Closed", "15/20")
+  checkcost("data-Spellcasting", "Arcane", "15/20")
+  checkcost("data-Spellcasting", "Restricted", "15/20")
+  checkcost("data-Spellcasting", "Magical Ritual", "9/12")
   -- So Limited is 1 higher, unless Closed is already 15/20
-  assert((getAptitudeCost(prof["data-Spellcasting"].Limited) == getAptitudeCost(prof["data-Spellcasting"].Closed) - 1) or
-	  (prof["data-Spellcasting"].Limited == "15/20"))
-  assert(getAptitudeCost(prof["data-Spellcasting"].Restricted))
-  assert(getAptitudeCost(prof["data-Spellcasting"]['Magical Ritual']))
-  assert(getAptitudeCost(prof["data-Spellcasting"].Base) >= getAptitudeCost("7/10"))
-  assert(getAptitudeCost(prof["data-Spellcasting"].Open) >= getAptitudeCost("9/12"))
-  assert(getAptitudeCost(prof["data-Spellcasting"].Closed) >= getAptitudeCost("15/20"))
-  assert(getAptitudeCost(prof["data-Spellcasting"].Arcane) >= getAptitudeCost("15/20"))
-  assert(getAptitudeCost(prof["data-Spellcasting"].Restricted) >= getAptitudeCost("15/20"))
-  assert(getAptitudeCost(prof["data-Spellcasting"]['Magical Ritual']) >= getAptitudeCost("9/12"))
+  if checkcost("data-Spellcasting", "Limited", "15/20") and costs[spells.Closed] then
+    valid(costs[spells.Limited] == costs[spells.Closed] - 1 or spells.Limited == "15/20",
+	"Limited should be one step cheaper than Closed (or 15/20)",
+	spells.Limited, spells.Closed, name)
+  end
 
   local knacks = #prof['data-knacks'];
   if knacks ~= 15 then
-    warning("Profession needs 15 knacks; got", knacks)
+    warning("Profession needs 15 knacks; got", knacks, name)
   end
 
 
