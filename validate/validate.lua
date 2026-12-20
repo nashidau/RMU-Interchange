@@ -986,6 +986,12 @@ function validate.validateprofession(name, prof)
   if not prof['data-knacks'] then warning("Profession missing knacks", name) end
   if not prof['data-CombatTraining'] then warning("Profession missing Combat Training costs", name) end
   if not prof['data-Spellcasting'] then warning("Profession missing spell costs (Spellcasting)", name) end
+  if prof.BaseLists ~= nil and type(prof.BaseLists) ~= "string" then
+    warning("Profession BaseLists should be the name of the base lists", name, prof.BaseLists)
+  end
+  if prof.BaseListCount ~= nil and type(prof.BaseListCount) ~= "number" then
+    warning("Profession BaseListCount should be a number", name, prof.BaseListCount)
+  end
   if not (prof['data-skillCost'] and prof['data-CombatTraining'] and prof['data-Spellcasting']) then
     -- Can't check costs without all the cost tables.
     return
@@ -1072,8 +1078,8 @@ function validate.validateprofession(name, prof)
       aptitudespent = aptitudespent + 5
       table.insert(aptitudes, string.format("%3d Hybrid Realm Penalty", 5))
     end
-    if prof.BaseLists then
-      local count = math.ceil(prof.BaseLists / 3)
+    if prof.BaseListCount then
+      local count = math.ceil(prof.BaseListCount / 3)
       -- Two aptitude is 3 lists
       spent = spent + count * 2;
       aptitudespent = aptitudespent + count * 2
