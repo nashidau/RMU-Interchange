@@ -125,8 +125,9 @@ Spell casting costs are listed.
   "data-Spellcasting": {
     "Restricted": "6/8",
     "Closed": "2/4",
+    "Limited": "3/4",
     "Arcane": "5/7",
-    "Magic Ritual": "1/3",
+    "Magical Ritual": "1/3",
     "Base": "1/2",
     "Open": "1/2"
   }

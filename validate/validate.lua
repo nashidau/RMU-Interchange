@@ -378,6 +378,27 @@ function validate.validatecreature(name, cr)
   end
 end
 
+-- Settings that change the standard rules. A culture or profession names its
+-- setting with "data-setting". Each setting may raise (or lower) culture skill
+-- limits, or add culture skills of its own.
+local settings = {
+  SMUP = {
+    cultureskills = { lores = 16, craftingvocation = 10, bodydevelopment = 3 },
+  },
+}
+
+-- Returns the setting table for an object, or nil if it uses the standard
+-- rules. Warns on an unknown setting.
+local function getsetting(obj, name)
+  local setting = obj['data-setting']
+  if setting == nil then return nil end
+  if not settings[setting] then
+    warning("Unknown setting (data-setting)", setting, name)
+    return nil
+  end
+  return settings[setting]
+end
+
 function validate.validateculture(name, culture)
   local knowncultureskills = { animalhandling = 2, riding = 2, perception = 2, tracking = 2,
 	maneuveringinarmor = 2, bodydevelopment = 2, weighttraining = 2, unarmed = 2,
@@ -390,6 +411,12 @@ function validate.validateculture(name, culture)
 	influence = 2, socialawareness = 2, trading = 2, concealment = 2, stalking = 2,
 	languages = 20,
       };
+  local setting = getsetting(culture, name)
+  if setting and setting.cultureskills then
+    for skill, limit in pairs(setting.cultureskills) do
+      knowncultureskills[skill] = limit
+    end
+  end
   if type(culture['data-skills']) ~= 'table' then
     warning("Culture missing skills (data-skills)", name)
   else
@@ -956,6 +983,7 @@ end
 
 function validate.validateprofession(name, prof)
   if not prof then warning("Need to pass profession object") end
+  getsetting(prof, name)
   if not prof.content then warning("Profession missing content", name) end
   if not prof['data-skillCost'] then warning("Profession missing skill costs (skillCost)", name) end
   if not prof['data-knacks'] then warning("Profession missing knacks", name) end
