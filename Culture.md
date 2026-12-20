@@ -9,6 +9,17 @@ The culture name field is just called Name.  Note the capital letter.
   "Name" : "Coastal"
 ```
 
+A culture from a setting with its own rules can name the setting in
+"data-setting".  The validator then uses that setting's skill limits.
+Leave it out for a standard RMU culture.  Known settings:
+
+ * SMUP: allows up to 16 ranks of lores, 10 of craftingvocation and 3 of
+   bodydevelopment.
+
+```json
+  "data-setting" : "SMUP"
+```
+
 The description is in the "content" section.  This should be a HTML snipped (if
 ingesting into a VTT, it may be a Markdown snipped.
 
