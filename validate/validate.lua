@@ -495,28 +495,27 @@ function validate.validaterace(name, race)
   end
 end
 
+-- These match the Markdown source of a description (before HTML
+-- conversion). A spell reference is emphasised with _Name_ or *Name*.
+-- S is a spell reference: emphasis marker, captured name, emphasis marker.
+local S = "[_%*]([^_%*]+)[_%*]"
+
 local asFormats = {
-   "^%s*As _([^<]*)_, except",
-   "^%s*As <em>([^<]*)</em>, except",
-   "^%s*As <em>([^<]*)</em>, plus",
-   "%s*As _([^<]*)_, including the requirement",
-   "%s*As <em>([^<]*)</em>, including the requirement",
-   "%s*As _([^<]*)_, including increasing",
-   "%s*As <em>([^<]*)</em>, including increasing",
-   "%s*As <em>([^<]*)</em>, and ",
+   "^%s*As " .. S .. ", except",
+   "^%s*As " .. S .. ", plus",
+   "%s*As " .. S .. ", including the requirement",
+   "%s*As " .. S .. ", including increasing",
+   "%s*As " .. S .. ", and ",
 }
 
 local asMultiFormat = {
-   "%s*As <em>([^<]*)</em> and <em>([^<]*)</em>",
-   "%s*As <em>([^<]*)</em> or <em>([^<]*)</em>",
-   "%s*As <em>([^<]*)</em>, <em>([^<]*)</em>, or <em>([^<]*)</em>",
-   "%s*As <em>([^<]*)</em>,%s+<em>(.*)</em>,%s+and%s+<em>(.*)</em> simultaneously",
-   "%s*As <em>([^<]*)</em>,%s+and%s+<em>(.*)</em> simultaneously",
-   "%s*As <em>([^<]*)</em>,%s+<em>(.*)</em>,%s+<em>(.*)</em>,%s+and%s+<em>(.*)</em> simultaneously",
-   "%s*As <em>([^<]*)</em>,%s+<em>([^<]*)</em>,%s+and%s+<em>(.*)</em>, except",
-   -- Storlore (level 50)
-   "As _Horary True_ and _Greater Auspex III_ regarding one overall endeavor,"
-
+   "%s*As " .. S .. " and " .. S,
+   "%s*As " .. S .. " or " .. S,
+   "%s*As " .. S .. ", " .. S .. ", or " .. S,
+   "%s*As " .. S .. ",%s+" .. S .. ",%s+and%s+" .. S .. " simultaneously",
+   "%s*As " .. S .. ",%s+and%s+" .. S .. " simultaneously",
+   "%s*As " .. S .. ",%s+" .. S .. ",%s+" .. S .. ",%s+and%s+" .. S .. " simultaneously",
+   "%s*As " .. S .. ",%s+" .. S .. ",%s+and%s+" .. S .. ", except",
 }
 
 local spelltypes = {
@@ -751,6 +750,24 @@ local spelllistSpellFields = {
   note = "string",  fixme = "string" -- notes are just for me
 }
 
+-- True if a Markdown description ends in punctuation. Trailing
+-- whitespace, emphasis markers, closing brackets and quotes are skipped
+-- so that `_..._.`, `(... .)` and `“....”` all pass.
+local function endsinpunctuation(description)
+  local tail = description
+  local prev
+  repeat
+    prev = tail
+    tail = tail:gsub("%s+$", "")
+    tail = tail:gsub("[%)%]\"'*_]$", "")
+    tail = tail:gsub("\226\128\157$", "") -- ” (UTF-8)
+    tail = tail:gsub("\226\128\153$", "") -- ’ (UTF-8)
+  until tail == prev
+  return tail:match("[%.!%?:;]$") ~= nil
+end
+
+-- Validate a spell list. Call this before descriptions are converted
+-- from Markdown to HTML: the description checks expect Markdown.
 function validate.validatespelllist(name, list, options)
   local foundlevels = {}
   local spellnames = {}
@@ -873,6 +890,9 @@ function validate.validatespelllist(name, list, options)
 	if spell.description:match("RR Mod:") then
 	  warning("Spell inline RR mod", spell.name, list.name or name)
 	end
+	if not endsinpunctuation(spell.description) then
+	  warning("Spell description does not end in punctuation", spell.name, list.name or name)
+	end
       end
     end
   end
@@ -887,29 +907,6 @@ function validate.validatespelllist(name, list, options)
     if not foundlevels[40] then warning("Spell missing at level", 40, name) end
     if not foundlevels[50] then warning("Spell missing at level", 50, name) end
   end
-end
-
-local durationSubs = {
-  level = "lvl",
-  round = "rnd",
-  hour = "hr",
-  minute = "min"
-};
-
-validate.durationSubCount = 0
-
-function validate.canoniseDuration(spell)
-  local d = spell.duration
-  local changes = 0
-
-  for full,short in pairs(durationSubs) do
-    local count
-    d, count = d:gsub(full, short)
-    changes = changes + count
-  end
-  spell.duration = d
-    validate.durationSubCount = validate.durationSubCount + changes
-    return changes
 end
 
 local costs = {
@@ -1121,14 +1118,25 @@ function validate.parseTalentCost(cost)
   if base then
     return tonumber(base), 10, tonumber(tiercost)
   end
-  base, second = cost:match("^(-?%d+)%s*/%s*(-?%d*)$")
-  if base then
-    base = tonumber(base)
-    second = tonumber(second)
-    return base, 2, second - base;
+  -- "A / B / C / ..." : one entry per tier, with the same step between each
+  local values = {}
+  for part in (cost .. "/"):gmatch("([^/]*)/") do
+    local n = tonumber(validate.trim(part))
+    if not n then return nil, nil, nil end
+    table.insert(values, n)
+  end
+  if #values >= 2 then
+    local step = values[2] - values[1]
+    for i = 3, #values do
+      if values[i] - values[i - 1] ~= step then
+        warning("Talent cost tiers do not have an even step", cost)
+        return nil, nil, nil
+      end
+    end
+    return values[1], #values, step
   end
   return nil, nil, nil
-end 
+end
 
 function validate.validatetalent(name, talent)
   valid(talent.group, "Talent needs group", name)
